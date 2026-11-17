@@ -47,5 +47,6 @@ int main(int argc, char** argv) {
     game.update();
     game.render();
   }
+
   return EXIT_SUCCESS;
 }

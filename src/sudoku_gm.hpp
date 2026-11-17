@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include <iostream>
 
 #include "board.hpp"
 #include "module_cli.hpp"  // where RunningOptions is defined.
