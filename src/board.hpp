@@ -17,6 +17,12 @@ private:
 
 public:
   SudokuBoard();
+
+  value_type get(int i, int j) const { 
+    return m_board[i * max_dim + j]; 
+  }
+
+  void print() const;
 };
 
 #endif
