@@ -37,7 +37,7 @@ public:
   SudokuGame();
   ~SudokuGame() = default;
 
-  void usage(std::string error_msg) const;
+  static void usage(const std::string& error_msg = "");
   void update();
   void process_events();
   void render() const;

@@ -6,15 +6,18 @@ SudokuGame::SudokuGame() {
   // TODO: edit or remove as you wish.
 }
 
-void SudokuGame::usage(std::string msg) const { 
-    // Dá exit se msg tiver coisa
-    exit(not msg.empty() ? 1 : 0); 
+void SudokuGame::usage(const std::string& msg) { 
+
+    if (!msg.empty())
+	std::cerr << msg << "\n";
 
     std::cout << "Usage: sudoku [-c <num>] [-m <match_file.skm>] [-h] <input_puzzle_file.skp>\n" <<
 	"\tGame option:\n" <<
 	"\t\t-c <num>\tNumber of checks per game. Default = 3.\n" << 
 	"\t\t-m <match.skm>\tLoads a sudoku match previously saves.\n" << 
 	"\t\t-h\tPrint this help text.\n";
+
+    exit(not msg.empty() ? 1 : 0); 
 }
 
 bool SudokuGame::game_over() {

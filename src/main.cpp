@@ -38,6 +38,12 @@
 
 int main(int argc, char** argv) {
   RunningOptions runop = parse_cli_arguments(argc, argv);
+  std::cout << "run options options: \n" <<
+      "checks: " << runop.checks_left << "\n" <<
+      "matchFile: " << runop.match << "\n" <<
+      "inputFile: " << runop.input_file << "\n";
+
+  /*
   SudokuGame game;
   // Set up simulation.
   game.setup(runop);
@@ -47,6 +53,7 @@ int main(int argc, char** argv) {
     game.update();
     game.render();
   }
+  */
 
   return EXIT_SUCCESS;
 }

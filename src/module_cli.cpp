@@ -1,4 +1,5 @@
-#include "module_cli.hpp"
+#include <filesystem>
+#include "sudoku_gm.hpp"
 
 /// Returns a Running Options object filled in with the arguments passed via CLI.
 RunningOptions parse_cli_arguments(int argc, char** argv) {
@@ -6,26 +7,39 @@ RunningOptions parse_cli_arguments(int argc, char** argv) {
   for (int i = 1; i < argc; ++i) {
       std::string param = argv[i];
     
-      if (param[0] == '-') {
-	  if (param[1] == 'h') 
-	      // Call usage, 
-	  if (i == argc-1)
-	      // call usage, Invalid use
-	  if (param[1] == 'c') {
-	      param = argv[++i];
-	      if (param.substr(param.size()-4, 4) != ".skm")
-		  // Call usage
-	      run_opt.checks_left = std::stoi(param);
-	  } else if (param[1] == 'm') {
-	      param = argv[++i];
-	      if (param.substr(param.size()-4, 4) != ".skp")
-		  // Call usage
-	      run_opt.match = param;
+      if (param == "-h") {
+	  SudokuGame::usage();
+      } else if (param == "-c") {
+	  if (i+1 >= argc) {
+	      SudokuGame::usage("Error: Missing argument for -c.");
 	  }
+	  param = argv[++i];
+	  try {
+	      int number = std::stoi(param);
+	      if (number < 0) {
+		  SudokuGame::usage("Error: Number of checks must be a positive int");
+	      }
+	      run_opt.checks_left = number;
+	  } catch (const std::exception&) {
+	      SudokuGame::usage("Error: Number of checks must be a positive int");
+	  }
+      } else if (param == "-m") {
+	  if (i+1 >= argc) {
+	      SudokuGame::usage("Error: Missing argument for -m.");
+	  }
+	  param = argv[++i];
+	  if (std::filesystem::path(param).extension() != ".skm") {
+	      SudokuGame::usage("Error: Match file extension must be .skm");
+	  }
+	  run_opt.match = param;
+      } else if (param[0] == '-') {
+	  SudokuGame::usage("Error: Invalid option: " + param);
       } else {
+	  if (std::filesystem::path(param).extension() != ".skp") {
+	      SudokuGame::usage("Error: Input file extension must be .skp");
+	  }
 	  run_opt.input_file = param;
       }
   }
-
   return run_opt;
 }
