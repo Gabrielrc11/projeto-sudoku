@@ -1,5 +1,6 @@
 #include "sudoku_gm.hpp"
 #include "../lib/tcolor.hpp"
+#include "board.hpp"
 #include "module_cli.hpp"
 
 SudokuGame::SudokuGame() {
@@ -33,8 +34,43 @@ void SudokuGame::process_events() {
   }
 }
 
-void SudokuGame::setup(const RunningOptions& run_opt) {}
+void SudokuGame::read_puzzles (const std::string& filePath) {
+    std::ifstream file(filePath);
+    if (!file.is_open()) {
+	std::cerr << "Couldn't open " << filePath << "\n";
+	exit(1);
+    }
+
+    SudokuBoard::value_type value;
+
+    while (file >> value) {
+	SudokuBoard actual_board;
+	for (int i = 0; i < 81; ++i) {
+	    if (i > 0 && !(file >> value)) {
+		std::cerr << "Incomplete puzzle.\n";
+		exit(1);
+	    }
+	    if (std::abs(value) == 0 || std::abs(value) > 9) {
+		std::cerr << "Invalid value.\n";
+		exit(1);
+	    }
+	    actual_board.set(i, value);
+	}
+	SudokuGame::m_puzzles.push_back(actual_board);
+    }
+    if (SudokuGame::m_puzzles.empty()){
+	std::cerr << "No puzzles found...\n";
+    }
+}
+
+void SudokuGame::setup(const RunningOptions& run_opt) {
+    read_puzzles(run_opt.input_file);
+}
 
 void SudokuGame::update() {}
 
-void SudokuGame::render() const {}
+void SudokuGame::render() const {
+    SudokuBoard board(SudokuGame::m_puzzles[0]);
+    
+    board.print();
+}

@@ -40,6 +40,7 @@ public:
   static void usage(const std::string& error_msg = "");
   void update();
   void process_events();
+  void read_puzzles (const std::string& filePath);
   void render() const;
   void setup(const RunningOptions&);
   bool game_over();

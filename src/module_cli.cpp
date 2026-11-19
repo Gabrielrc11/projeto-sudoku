@@ -28,15 +28,17 @@ RunningOptions parse_cli_arguments(int argc, char** argv) {
 	      SudokuGame::usage("Error: Missing argument for -m.");
 	  }
 	  param = argv[++i];
-	  if (std::filesystem::path(param).extension() != ".skm") {
+	  std::string file_extension = std::filesystem::path(param).extension();
+	  if (file_extension != ".skm" && file_extension != ".txt") {
 	      SudokuGame::usage("Error: Match file extension must be .skm");
 	  }
 	  run_opt.match = param;
       } else if (param[0] == '-') {
 	  SudokuGame::usage("Error: Invalid option: " + param);
       } else {
-	  if (std::filesystem::path(param).extension() != ".skp") {
-	      SudokuGame::usage("Error: Input file extension must be .skp");
+	  std::string file_extension = std::filesystem::path(param).extension();
+	  if (file_extension != ".skp" && file_extension != ".txt") {
+	      SudokuGame::usage("Error: Match file extension must be .skp");
 	  }
 	  run_opt.input_file = param;
       }

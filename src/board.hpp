@@ -6,6 +6,8 @@
  */
 
 /// This class stores values for a 9x9 Sudoku board.
+#include <vector>
+#include <fstream>
 #include <array>
 class SudokuBoard {
 public:
@@ -18,10 +20,21 @@ private:
 public:
   SudokuBoard();
 
+  SudokuBoard(std::array<value_type, max_dim * max_dim> board) {
+      m_board = board;
+  }
+
   value_type get(int i, int j) const { 
     return m_board[i * max_dim + j]; 
   }
+  
+  void set(int i, int j, value_type value) { 
+      m_board[i*max_dim + j] = value; 
+  }
 
+  void set(int i, value_type value) { 
+      m_board[i] = value; 
+  }
   void print() const;
 };
 
