@@ -69,8 +69,22 @@ void SudokuGame::setup(const RunningOptions& run_opt) {
 
 void SudokuGame::update() {}
 
+void start_message() {
+    std::cout << "==================================================\n" <<
+		 "  Welcome to a terminal version of Sudoku, v1.0\n" << 
+		 "  Copyright (C) 2020-2026, Selan\n" <<
+		 "==================================================\n\n" <<
+
+		 "Press enter to start.\n";
+
+    std::string input = "not_enter";
+    while (input.size() != 0) {
+	std::getline(std::cin, input);
+    }
+}
+
 void SudokuGame::render() const {
+    start_message();
     SudokuBoard board(SudokuGame::m_puzzles[0]);
-    
     board.print();
 }
