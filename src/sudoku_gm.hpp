@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include <iostream>
 
 #include "board.hpp"
 #include "module_cli.hpp"  // where RunningOptions is defined.
@@ -36,9 +37,10 @@ public:
   SudokuGame();
   ~SudokuGame() = default;
 
-  void usage(std::string error_msg) const;
+  static void usage(const std::string& error_msg = "");
   void update();
   void process_events();
+  void read_puzzles (const std::string& filePath);
   void render() const;
   void setup(const RunningOptions&);
   bool game_over();
