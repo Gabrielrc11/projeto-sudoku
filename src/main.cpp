@@ -33,15 +33,8 @@
 
 #include <cstdlib>  // EXIT_SUCCESS
 
-#include "module_cli.hpp"  // contains parse_cli_arguments(...).
-#include "sudoku_gm.hpp"   // contains SudokuGame class definition.
-
-void check_runOpt_var (const RunningOptions& runop) {
-  std::cout << "run options options: \n" <<
-      "checks: " << runop.checks_left << "\n" <<
-      "matchFile: " << runop.match << "\n" <<
-      "inputFile: " << runop.input_file << "\n";
-}
+#include "controller/module_cli.hpp"  // contains parse_cli_arguments(...).
+#include "controller/sudoku_gm.hpp"   // contains SudokuGame class definition.
 
 int main(int argc, char** argv) {
   RunningOptions runop = parse_cli_arguments(argc, argv);
@@ -50,15 +43,11 @@ int main(int argc, char** argv) {
   // Set up simulation.
   game.setup(runop);
   // The Game Loop (Architecture)
-  /*
   while (not game.game_over()) {
     game.process_events();
     game.update();
     game.render();
   }
-  */
-
-    game.render();
 
   return EXIT_SUCCESS;
 }

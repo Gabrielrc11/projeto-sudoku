@@ -24,18 +24,17 @@ public:
       m_board = board;
   }
 
-  value_type get(int i, int j) const { 
-    return m_board[i * max_dim + j]; 
-  }
-  
-  void set(int i, int j, value_type value) { 
-      m_board[i*max_dim + j] = value; 
+  value_type get(int i, int j) const {
+    return m_board[i * max_dim + j];
   }
 
-  void set(int i, value_type value) { 
-      m_board[i] = value; 
+  void set(int i, int j, value_type value) {
+      m_board[i*max_dim + j] = value;
   }
-  void print() const;
+
+  void set(int i, value_type value) {
+      m_board[i] = value;
+  }
 };
 
 #endif

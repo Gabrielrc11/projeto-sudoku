@@ -1,7 +1,6 @@
 #include <filesystem>
 #include "sudoku_gm.hpp"
 
-/// Returns a Running Options object filled in with the arguments passed via CLI.
 RunningOptions parse_cli_arguments(int argc, char** argv) {
   RunningOptions run_opt;
   for (int i = 1; i < argc; ++i) {

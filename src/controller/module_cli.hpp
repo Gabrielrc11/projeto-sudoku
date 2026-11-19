@@ -13,7 +13,6 @@ struct RunningOptions {
     }
 };
 
-/// Returns a Running Options object filled in with the arguments passed via CLI.
 RunningOptions parse_cli_arguments(int argc, char** argv);
 
-#endif  // !MODULE_CLI_HPP
+#endif
