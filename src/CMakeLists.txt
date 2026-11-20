@@ -6,6 +6,7 @@ add_executable( ${APP_NAME}
   view/sudoku_view.cpp
   controller/sudoku_gm.cpp
   controller/module_cli.cpp
+  controller/command_parser.cpp
 )
 target_compile_features( ${APP_NAME}  PUBLIC cxx_std_17 )
 # target_compile_options( ${LIB_NAME} PRIVATE -Wall -pedantic -O3)

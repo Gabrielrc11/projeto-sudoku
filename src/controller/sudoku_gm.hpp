@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "../model/sudoku_board.hpp"
+#include "command_parser.hpp"  // where Command is defined.
 #include "module_cli.hpp"  // where RunningOptions is defined.
 
 /// Game class representing a Life Game simulation manager.
@@ -39,6 +40,7 @@ private:
   std::string m_msg;		//!< Text shown in the MSG field.
   short m_checks_left = 3;	//!< Number of checks the player can still use.
   std::string m_match_file = "untitled";	//!< File where the current match is saved.
+  Command m_command;		//!< Last command typed in the action screen.
 
 public:
   SudokuGame();
