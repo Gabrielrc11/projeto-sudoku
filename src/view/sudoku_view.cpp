@@ -107,27 +107,15 @@ namespace sudoku_view {
 			  << TColor::colorize(" ]\n", TColor::MAGENTA);
 	}
 
-	std::string digits_left(const SudokuBoard& board) {
-		int digit_count[SudokuBoard::max_dim + 1] = {};
-		for (int i = 0; i < SudokuBoard::max_dim; i++) {
-			for (int j = 0; j < SudokuBoard::max_dim; j++) {
-				SudokuBoard::value_type value{ board.get(i, j) };
-				if (value > 0) {
-					digit_count[value]++;
-				}
-			}
+	std::string format_digits(const std::vector<SudokuBoard::value_type>& digits) {
+		std::string text;
+		for (auto digit : digits) {
+			text += std::to_string(digit) + " ";
 		}
-
-		std::string digits;
-		for (int digit = 1; digit <= SudokuBoard::max_dim; digit++) {
-			if (digit_count[digit] < SudokuBoard::max_dim) {
-				digits += std::to_string(digit) + " ";
-			}
+		if (!text.empty()) {
+			text.pop_back();
 		}
-		if (!digits.empty()) {
-			digits.pop_back();  // Removes the trailing space.
-		}
-		return digits;
+		return text;
 	}
 
 	void print_action(const SudokuBoard& board, short checks_left, const std::string& match_file, const std::string& msg) {
@@ -135,7 +123,7 @@ namespace sudoku_view {
 
 		print_board(board);
 		print_info_line("Checks left", std::to_string(checks_left));
-		print_info_line("Digits left", digits_left(board));
+		print_info_line("Digits left", format_digits(board.digits_left()));
 		print_info_line("Match", match_file);
 		print_info_line("MSG", msg);
 
