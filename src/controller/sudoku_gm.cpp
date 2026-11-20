@@ -51,6 +51,12 @@ void SudokuGame::process_events() {
       } catch (const std::exception&) {
 	  m_msg = "Invalid option. Choose a number from 1 to 5.";
       }
+  } else if (m_game_state == game_state_e::HELPING) {
+    std::string input = "not_enter";
+    while (!input.empty()) {
+      std::getline(std::cin, input);
+    }
+    m_game_state = game_state_e::MAIN_MENU;
   }
 }
 
@@ -81,10 +87,13 @@ void SudokuGame::update() {
 }
 
 void SudokuGame::render() const {
+  sudoku_view::screen_flush();
   if (m_game_state == game_state_e::WELCOME) {
     sudoku_view::print_welcome();
   } else if (m_game_state == game_state_e::MAIN_MENU) {
       sudoku_view::print_menu(m_puzzles[m_current], m_msg);
+  } else if (m_game_state == game_state_e::HELPING) {
+      sudoku_view::help_mode();
   } else if (m_game_state == game_state_e::PLAYING) {
     sudoku_view::print_board(m_puzzles.front());
   }
