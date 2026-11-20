@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "model/sudoku_board.hpp"
+#include "../model/sudoku_board.hpp"
 #include "module_cli.hpp"  // where RunningOptions is defined.
 
 /// Game class representing a Life Game simulation manager.
@@ -21,6 +21,7 @@ private:
   enum class game_state_e : std::uint8_t {
     STARTING = 0,  //!< Beginning the game.
     WELCOME,
+    MAIN_MENU,
     ENDING,
     HELPING,
     QUITTING,
@@ -32,6 +33,10 @@ private:
 
   game_state_e m_game_state;           //!< Current game state.
   std::vector<SudokuBoard> m_puzzles;  //!< List of valid puzzles to be offered to player.
+
+  std::size_t m_current = 0;	//!< Index of the actual puzzle in the main menu.
+  int m_choice = 0;		//!< Option typed by the user (0 = none).
+  std::string m_msg;		//!< Text shown in the MSG field.
 
 public:
   SudokuGame();

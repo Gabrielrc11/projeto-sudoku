@@ -15,7 +15,7 @@ RunningOptions parse_cli_arguments(int argc, char** argv) {
 	  param = argv[++i];
 	  try {
 	      int number = std::stoi(param);
-	      if (number < 0) {
+	      if (number <= 0) {
 		  SudokuGame::usage("Error: Number of checks must be a positive int");
 	      }
 	      run_opt.checks_left = number;
