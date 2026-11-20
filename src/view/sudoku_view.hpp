@@ -17,6 +17,7 @@ namespace sudoku_view {
     void print_usage(const std::string& error_msg = "");
     void print_error(const std::string& error_msg);
     void help_mode();
+    void print_action(const SudokuBoard& board, short checks_left, const std::string& match_file, const std::string& msg);
 
 }
 

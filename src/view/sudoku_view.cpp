@@ -101,4 +101,51 @@ namespace sudoku_view {
 		std::cout << TColor::colorize(oss.str(), TColor::BRIGHT_GREEN);
 	}
 
+	void print_info_line(const std::string& label, const std::string& value) {
+		std::cout << TColor::colorize(label + ": [ ", TColor::MAGENTA)
+			  << TColor::colorize((value.empty() ? " " : value), TColor::YELLOW)
+			  << TColor::colorize(" ]\n", TColor::MAGENTA);
+	}
+
+	std::string digits_left(const SudokuBoard& board) {
+		int digit_count[SudokuBoard::max_dim + 1] = {};
+		for (int i = 0; i < SudokuBoard::max_dim; i++) {
+			for (int j = 0; j < SudokuBoard::max_dim; j++) {
+				SudokuBoard::value_type value{ board.get(i, j) };
+				if (value > 0) {
+					digit_count[value]++;
+				}
+			}
+		}
+
+		std::string digits;
+		for (int digit = 1; digit <= SudokuBoard::max_dim; digit++) {
+			if (digit_count[digit] < SudokuBoard::max_dim) {
+				digits += std::to_string(digit) + " ";
+			}
+		}
+		if (!digits.empty()) {
+			digits.pop_back();  // Removes the trailing space.
+		}
+		return digits;
+	}
+
+	void print_action(const SudokuBoard& board, short checks_left, const std::string& match_file, const std::string& msg) {
+		std::cout << TColor::colorize("|--------[ ACTION MODE ]--------|\n\n", TColor::BRIGHT_BLUE);
+
+		print_board(board);
+		print_info_line("Checks left", std::to_string(checks_left));
+		print_info_line("Digits left", digits_left(board));
+		print_info_line("Match", match_file);
+		print_info_line("MSG", msg);
+
+		std::cout << TColor::colorize("\nCommands syntax:\n", TColor::GREEN)
+			  << TColor::colorize("  'enter' (nothing typed)  -> back to main menu\n", TColor::GREEN)
+			  << TColor::colorize("  p <row> <col> <digit>    -> place digit (row A-I, col 1-9, digit 1-9)\n", TColor::GREEN)
+			  << TColor::colorize("  r <row> <col>            -> remove digit\n", TColor::GREEN)
+			  << TColor::colorize("  c                        -> check moves\n", TColor::GREEN)
+			  << TColor::colorize("  u                        -> undo last play\n", TColor::GREEN)
+			  << TColor::colorize("  s [filename]             -> save game (default name if 'filename' is omitted)\n\n", TColor::GREEN);
+		std::cout << TColor::colorize("Enter command > ", TColor::BRIGHT_GREEN);
+	}
 }

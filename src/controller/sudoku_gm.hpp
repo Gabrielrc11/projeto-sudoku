@@ -37,6 +37,8 @@ private:
   std::size_t m_current = 0;	//!< Index of the actual puzzle in the main menu.
   int m_choice = 0;		//!< Option typed by the user (0 = none).
   std::string m_msg;		//!< Text shown in the MSG field.
+  short m_checks_left = 3;	//!< Number of checks the player can still use.
+  std::string m_match_file = "untitled";	//!< File where the current match is saved.
 
 public:
   SudokuGame();
