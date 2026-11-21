@@ -35,6 +35,8 @@ public:
   void set(int i, value_type value) {
       m_board[i] = value;
   }
+
+  std::vector<value_type> digits_left() const;
 };
 
 #endif

@@ -101,4 +101,39 @@ namespace sudoku_view {
 		std::cout << TColor::colorize(oss.str(), TColor::BRIGHT_GREEN);
 	}
 
+	void print_info_line(const std::string& label, const std::string& value) {
+		std::cout << TColor::colorize(label + ": [ ", TColor::MAGENTA)
+			  << TColor::colorize((value.empty() ? " " : value), TColor::YELLOW)
+			  << TColor::colorize(" ]\n", TColor::MAGENTA);
+	}
+
+	std::string format_digits(const std::vector<SudokuBoard::value_type>& digits) {
+		std::string text;
+		for (auto digit : digits) {
+			text += std::to_string(digit) + " ";
+		}
+		if (!text.empty()) {
+			text.pop_back();
+		}
+		return text;
+	}
+
+	void print_action(const SudokuBoard& board, short checks_left, const std::string& match_file, const std::string& msg) {
+		std::cout << TColor::colorize("|--------[ ACTION MODE ]--------|\n\n", TColor::BRIGHT_BLUE);
+
+		print_board(board);
+		print_info_line("Checks left", std::to_string(checks_left));
+		print_info_line("Digits left", format_digits(board.digits_left()));
+		print_info_line("Match", match_file);
+		print_info_line("MSG", msg);
+
+		std::cout << TColor::colorize("\nCommands syntax:\n", TColor::GREEN)
+			  << TColor::colorize("  'enter' (nothing typed)  -> back to main menu\n", TColor::GREEN)
+			  << TColor::colorize("  p <row> <col> <digit>    -> place digit (row A-I, col 1-9, digit 1-9)\n", TColor::GREEN)
+			  << TColor::colorize("  r <row> <col>            -> remove digit\n", TColor::GREEN)
+			  << TColor::colorize("  c                        -> check moves\n", TColor::GREEN)
+			  << TColor::colorize("  u                        -> undo last play\n", TColor::GREEN)
+			  << TColor::colorize("  s [filename]             -> save game (default name if 'filename' is omitted)\n\n", TColor::GREEN);
+		std::cout << TColor::colorize("Enter command > ", TColor::BRIGHT_GREEN);
+	}
 }
