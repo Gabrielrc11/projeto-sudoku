@@ -27,6 +27,7 @@ private:
     HELPING,
     QUITTING,
     PLAYING,
+    CHECKING,
     // TODO: add/modify your own game states here.
   };
 

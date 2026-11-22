@@ -98,7 +98,13 @@ void SudokuGame::process_events() {
 	}
       
     } else if (m_command.type == command_e::CHECK) {
-
+	if (m_checks_left <= 0) {
+	    m_msg = "You have no checks left.";
+	} else {
+	    m_checks_left--;
+	    m_game_state = game_state_e::CHECKING;
+	    m_msg = "Checking done. Press enter to continue.";
+	}
     } else if (m_command.type == command_e::UNDO) {
 	if (m_history.empty()) {
 	    m_msg = "There are no undo actions, make your move first.";
@@ -121,6 +127,13 @@ void SudokuGame::process_events() {
       
     }
 
+  } else if (m_game_state == game_state_e::CHECKING) {
+    std::string input = "not_enter";
+    while (!input.empty()) {
+      std::getline(std::cin, input);
+    }
+    m_msg.clear();
+    m_game_state = game_state_e::PLAYING;
   } else if (m_game_state == game_state_e::HELPING) {
     std::string input = "not_enter";
     while (!input.empty()) {
@@ -164,6 +177,8 @@ void SudokuGame::render() const {
   } else if (m_game_state == game_state_e::HELPING) {
       sudoku_view::help_mode();
   } else if (m_game_state == game_state_e::PLAYING) {
-    sudoku_view::print_action(m_board, m_checks_left, m_match_file, m_msg);
+    sudoku_view::print_action(m_board, m_checks_left, m_match_file, m_msg, false);
+  } else if (m_game_state == game_state_e::CHECKING) {
+    sudoku_view::print_action(m_board, m_checks_left, m_match_file, m_msg, true);
   }
 }

@@ -6,6 +6,7 @@
  */
 
 /// This class stores values for a 9x9 Sudoku board.
+#include <cstdlib>
 #include <vector>
 #include <fstream>
 #include <array>
@@ -49,6 +50,14 @@ public:
 
   bool is_const(int row, int col) const {
       return m_original[row*max_dim + col] > 0;
+  }
+
+  value_type solution(int row, int col) const {
+      return std::abs(m_original[row * max_dim + col]);
+  }
+
+  bool is_correct(int row, int col) const {
+      return m_board[row * max_dim + col] == solution(row, col);
   }
 
   bool place(int row, int col, int value);
