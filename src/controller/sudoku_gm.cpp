@@ -6,6 +6,8 @@
 
 #include "../model/puzzle_loader.hpp"
 #include "../view/sudoku_view.hpp"
+#include "../controller/command_parser.hpp"
+#include "../model/sudoku_board.hpp"
 
 namespace {
 
@@ -66,6 +68,59 @@ void SudokuGame::process_events() {
     std::string input;
     std::getline(std::cin, input);
     m_command = parse_command(input, m_msg);
+
+    if (m_command.type == command_e::BACK) {
+	m_game_state = game_state_e::MAIN_MENU; 
+    } else if (m_command.type == command_e::PLACE) {
+	auto value_prev = m_board.get(m_command.row, m_command.col);
+	bool done = m_board.place(m_command.row, m_command.col, m_command.digit);
+	if (done) {
+	    Move last_move(m_command.type, m_command.row, m_command.col, value_prev);
+	    m_history.push_back(last_move);
+	    m_msg = "Place " + std::to_string(m_command.digit) + " at " + cell_name(m_command.row, m_command.col);
+	} else {
+	    m_msg = "Can't place " + std::to_string(m_command.digit) + " at " + cell_name(m_command.row, m_command.col) + "(Const Cell)";
+	}
+    } else if (m_command.type == command_e::REMOVE) {
+	auto value_prev = m_board.get(m_command.row, m_command.col);
+	bool done = m_board.remove(m_command.row, m_command.col);
+	if (done) {
+	    Move last_move(m_command.type, m_command.row, m_command.col, value_prev);
+	    m_history.push_back(last_move);
+	    m_msg = "Remove digit at " + cell_name(m_command.row, m_command.col);
+	} else {
+	    bool const_cell = m_board.is_const(m_command.row, m_command.col);
+	    if (const_cell) {
+		m_msg = "Can't remove digit at " + cell_name(m_command.row, m_command.col) + "(Const Cell)";
+	    } else {
+		m_msg = "Can't remove digit at " + cell_name(m_command.row, m_command.col) + "(No digit placed)";
+	    }
+	}
+      
+    } else if (m_command.type == command_e::CHECK) {
+
+    } else if (m_command.type == command_e::UNDO) {
+	if (m_history.empty()) {
+	    m_msg = "There are no undo actions, make your move first.";
+	} else {
+	    Move restore = m_history.back();
+	    bool done = m_board.undo(restore.row, restore.col, restore.previous_value);
+	    if (done) {
+		m_msg = "Undo: ";
+		m_msg += (restore.previous_value < 0 ? "removing " : "replacing ");
+		m_msg += "digit at " + cell_name(restore.row, restore.col);
+
+		m_history.pop_back();
+	    } else {
+		m_msg = "Couldn't undo the last move.";
+	    }
+	}
+
+    } else if (m_command.type == command_e::SAVE) {
+      //m_msg = "Save to '" + (m_command.filename.empty() ? m_match_file : m_command.filename);
+      
+    }
+
   } else if (m_game_state == game_state_e::HELPING) {
     std::string input = "not_enter";
     while (!input.empty()) {
@@ -75,12 +130,15 @@ void SudokuGame::process_events() {
   }
 }
 
+
 void SudokuGame::update() {
   if (m_game_state == game_state_e::STARTING) {
     m_game_state = game_state_e::WELCOME;
   } else if (m_game_state == game_state_e::MAIN_MENU) {
       if (m_choice == 1) {
 	      m_game_state = game_state_e::PLAYING;
+	      m_board = m_puzzles[m_current];
+	      m_history.clear();
       } else if (m_choice == 2) {
 	  if (m_current+1 == m_puzzles.size()) {
 	      m_current = 0;
@@ -94,22 +152,6 @@ void SudokuGame::update() {
 	  m_game_state = game_state_e::HELPING;
       }
       m_choice = 0;
-  } else if (m_game_state == game_state_e::MAIN_MENU) {
-    m_game_state = game_state_e::PLAYING;
-  } else if (m_game_state == game_state_e::PLAYING) {
-    if (m_command.type == command_e::BACK) {
-      m_game_state = game_state_e::MAIN_MENU;
-    } else if (m_command.type == command_e::PLACE) {
-      m_msg = "Place " + std::to_string(m_command.digit) + " at " + cell_name(m_command.row, m_command.col);
-    } else if (m_command.type == command_e::REMOVE) {
-      m_msg = "Remove digit at " + cell_name(m_command.row, m_command.col);
-    } else if (m_command.type == command_e::CHECK) {
-      m_msg = "Check";
-    } else if (m_command.type == command_e::UNDO) {
-      m_msg = "Undo";
-    } else if (m_command.type == command_e::SAVE) {
-      m_msg = "Save to '" + (m_command.filename.empty() ? m_match_file : m_command.filename);
-    }
   }
 }
 
@@ -122,6 +164,6 @@ void SudokuGame::render() const {
   } else if (m_game_state == game_state_e::HELPING) {
       sudoku_view::help_mode();
   } else if (m_game_state == game_state_e::PLAYING) {
-    sudoku_view::print_action(m_puzzles[m_current], m_checks_left, m_match_file, m_msg);
+    sudoku_view::print_action(m_board, m_checks_left, m_match_file, m_msg);
   }
 }

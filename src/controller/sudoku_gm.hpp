@@ -30,17 +30,34 @@ private:
     // TODO: add/modify your own game states here.
   };
 
+  struct Move {
+      command_e type;
+      int row;
+      int col;
+      SudokuBoard::value_type previous_value;
+
+      Move(command_e command, int _row, int _col, SudokuBoard::value_type value_prev) {
+	  type = command;
+	  row = _row;
+	  col = _col;
+	  previous_value = value_prev;
+      }
+  };
+
   //=== Data members
 
   game_state_e m_game_state;           //!< Current game state.
   std::vector<SudokuBoard> m_puzzles;  //!< List of valid puzzles to be offered to player.
+  SudokuBoard m_board;
 
   std::size_t m_current = 0;	//!< Index of the actual puzzle in the main menu.
   int m_choice = 0;		//!< Option typed by the user (0 = none).
   std::string m_msg;		//!< Text shown in the MSG field.
   short m_checks_left = 3;	//!< Number of checks the player can still use.
-  std::string m_match_file = "untitled";	//!< File where the current match is saved.
+  std::string m_match_file = "untitled.skm";	//!< File where the current match is saved.
   Command m_command;		//!< Last command typed in the action screen.
+
+  std::vector<Move> m_history;
 
 public:
   SudokuGame();

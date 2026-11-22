@@ -13,7 +13,7 @@ namespace sudoku_view {
     void screen_flush();
     void print_welcome();
     void print_menu(const SudokuBoard& board, const std::string &msg);
-    void print_board(const SudokuBoard& board);
+    void print_board(const SudokuBoard& board, int row = -1, int col = -1);
     void print_usage(const std::string& error_msg = "");
     void print_error(const std::string& error_msg);
     void help_mode();

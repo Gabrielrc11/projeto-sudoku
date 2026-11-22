@@ -21,7 +21,7 @@ namespace sudoku_view {
 
     }
 
-    void print_board(const SudokuBoard& board) {
+    void print_board(const SudokuBoard& board, int row = -1, int col = -1) {
       std::cout << TColor::colorize("    1 2 3   4 5 6   7 8 9\n", TColor::MAGENTA)
 		<< "  +-------+-------+-------+\n";
 
