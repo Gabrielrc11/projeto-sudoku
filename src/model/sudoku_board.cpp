@@ -4,6 +4,7 @@
 
 SudokuBoard::SudokuBoard() {
   // Empty board.
+  std::fill(m_original.begin(), m_original.end(), 0);
   std::fill(m_board.begin(), m_board.end(), 0);
 }
 
@@ -22,4 +23,20 @@ std::vector<SudokuBoard::value_type> SudokuBoard::digits_left() const {
     }
   }
   return digits;
+}
+
+bool SudokuBoard::place (int row, int col, int value) {
+    if (row < 0 || row > 8 || col < 0 || col > 8 || is_const(row, col)) {
+	return false;
+    }
+    m_board[row*max_dim + col] = value;
+    return true;
+}
+
+bool SudokuBoard::remove (int row, int col) {
+    if (row < 0 || row > 8 || col < 0 || col > 8 || is_const(row, col) || m_board[row*max_dim + col] <= 0) {
+	return false;
+    }
+    m_board[row*max_dim + col] = m_original[row*max_dim + col];
+    return true;
 }

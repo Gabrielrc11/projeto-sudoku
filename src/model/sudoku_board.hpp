@@ -15,28 +15,48 @@ public:
   static constexpr value_type max_dim{ 9 };
 
 private:
+  std::array<value_type, max_dim * max_dim> m_original;
   std::array<value_type, max_dim * max_dim> m_board;
 
 public:
   SudokuBoard();
 
-  SudokuBoard(std::array<value_type, max_dim * max_dim> board) {
-      m_board = board;
+  SudokuBoard(const SudokuBoard& board) {
+      m_original = board.m_original;
+      m_board = board.m_board;
   }
-
+  
   value_type get(int i, int j) const {
-    return m_board[i * max_dim + j];
+      if (i >= 0 && i < 9 && j >= 0 && j < 9) {
+	return m_board[i * max_dim + j];
+      }
+      return 0;
   }
 
   void set(int i, int j, value_type value) {
-      m_board[i*max_dim + j] = value;
+      if (i >= 0 && i < 9 && j >= 0 && j < 9) {
+	  m_original[i*max_dim + j] = value;
+	  m_board[i*max_dim + j] = value;
+      }
   }
 
   void set(int i, value_type value) {
-      m_board[i] = value;
+      if (i >= 0 && i < 81) {
+	  m_original[i] = value;
+	  m_board[i] = value;
+      }
   }
 
+  bool is_const(int row, int col) const {
+      return m_original[row*max_dim + col] > 0;
+  }
+
+  bool place(int row, int col, int value);
+
+  bool remove(int row, int col);
+
   std::vector<value_type> digits_left() const;
+  
 };
 
 #endif
