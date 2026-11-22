@@ -33,6 +33,14 @@ bool SudokuBoard::place (int row, int col, int value) {
     return true;
 }
 
+bool SudokuBoard::undo (int row, int col, int value_prev) {
+    if (row < 0 || row > 8 || col < 0 || col > 8) {
+	return false;
+    }
+    m_board[row*max_dim + col] = value_prev;
+    return true;
+}
+
 bool SudokuBoard::remove (int row, int col) {
     if (row < 0 || row > 8 || col < 0 || col > 8 || is_const(row, col) || m_board[row*max_dim + col] <= 0) {
 	return false;

@@ -100,6 +100,21 @@ void SudokuGame::process_events() {
     } else if (m_command.type == command_e::CHECK) {
 
     } else if (m_command.type == command_e::UNDO) {
+	if (m_history.empty()) {
+	    m_msg = "There are no undo actions, make your move first.";
+	} else {
+	    Move restore = m_history.back();
+	    bool done = m_board.undo(restore.row, restore.col, restore.previous_value);
+	    if (done) {
+		m_msg = "Undo: ";
+		m_msg += (restore.previous_value < 0 ? "removing " : "replacing ");
+		m_msg += "digit at " + cell_name(restore.row, restore.col);
+
+		m_history.pop_back();
+	    } else {
+		m_msg = "Couldn't undo the last move.";
+	    }
+	}
 
     } else if (m_command.type == command_e::SAVE) {
       //m_msg = "Save to '" + (m_command.filename.empty() ? m_match_file : m_command.filename);

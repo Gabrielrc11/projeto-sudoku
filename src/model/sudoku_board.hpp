@@ -52,6 +52,8 @@ public:
   }
 
   bool place(int row, int col, int value);
+  
+  bool undo(int row, int col, int value);
 
   bool remove(int row, int col);
 
