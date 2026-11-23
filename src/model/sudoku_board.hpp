@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <vector>
 #include <fstream>
+#include <istream>
 #include <ostream>
 #include <array>
 class SudokuBoard {
@@ -70,6 +71,9 @@ public:
   std::vector<value_type> digits_left() const;
 
   void write_binary(std::ostream& out) const;
+
+  bool read_binary(std::istream& in);
+
 
 };
 
