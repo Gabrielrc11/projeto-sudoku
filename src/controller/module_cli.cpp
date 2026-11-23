@@ -28,7 +28,7 @@ RunningOptions parse_cli_arguments(int argc, char** argv) {
 	  }
 	  param = argv[++i];
 	  std::string file_extension = std::filesystem::path(param).extension();
-	  if (file_extension != ".skm" && file_extension != ".txt") {
+	  if (file_extension != ".skm") {
 	      SudokuGame::usage("Error: Match file extension must be .skm");
 	  }
 	  run_opt.match = param;
