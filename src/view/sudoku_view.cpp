@@ -1,3 +1,4 @@
+#include "sudoku_view.hpp"
 #include "../model/sudoku_board.hpp"
 #include "tcolor.hpp"
 
@@ -21,7 +22,7 @@ namespace sudoku_view {
 
     }
 
-    void print_board(const SudokuBoard& board, int row = -1, int col = -1) {
+    void print_board(const SudokuBoard& board, int row, int col, bool show_check) {
       std::cout << TColor::colorize("    1 2 3   4 5 6   7 8 9\n", TColor::MAGENTA)
 		<< "  +-------+-------+-------+\n";
 
@@ -40,7 +41,13 @@ namespace sudoku_view {
 	  SudokuBoard::value_type value{ board.get(i, j) };
 
 	  if (value > 0) {
-	    std::cout << value << " ";
+	    std::string digit = std::to_string(value);
+	    if (show_check && !board.is_const(i, j)) {
+	      short color = board.is_correct(i, j) ? TColor::GREEN : TColor::RED;
+	      std::cout << TColor::colorize(digit, color) << " ";
+	    } else {
+	      std::cout << digit << " ";
+	    }
 	  } else {
 	    std::cout << "  ";
 	  }
@@ -118,14 +125,19 @@ namespace sudoku_view {
 		return text;
 	}
 
-	void print_action(const SudokuBoard& board, short checks_left, const std::string& match_file, const std::string& msg) {
+	void print_action(const SudokuBoard& board, short checks_left, const std::string& match_file, const std::string& msg, bool show_check) {
 		std::cout << TColor::colorize("|--------[ ACTION MODE ]--------|\n\n", TColor::BRIGHT_BLUE);
 
-		print_board(board);
+		print_board(board, -1, -1, show_check);
 		print_info_line("Checks left", std::to_string(checks_left));
 		print_info_line("Digits left", format_digits(board.digits_left()));
 		print_info_line("Match", match_file);
 		print_info_line("MSG", msg);
+
+		if (show_check) {
+			std::cout << TColor::colorize("Press enter to continue.\n", TColor::BRIGHT_GREEN);
+			return;
+		}
 
 		std::cout << TColor::colorize("\nCommands syntax:\n", TColor::GREEN)
 			  << TColor::colorize("  'enter' (nothing typed)  -> back to main menu\n", TColor::GREEN)
