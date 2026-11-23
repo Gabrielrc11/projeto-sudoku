@@ -53,3 +53,25 @@ void SudokuBoard::write_binary(std::ostream& out) const {
     out.write(reinterpret_cast<const char*>(m_original.data()), sizeof(value_type) * m_original.size());
     out.write(reinterpret_cast<const char*>(m_board.data()), sizeof(value_type) * m_board.size());
 }
+
+bool SudokuBoard::read_binary(std::istream &in) {
+    std::array<value_type, max_dim * max_dim> original;
+    std::array<value_type, max_dim * max_dim> board;
+
+    in.read(reinterpret_cast<char*>(original.data()), sizeof(value_type) * original.size());
+
+    if (!in) {
+	return false;
+    }
+
+    in.read(reinterpret_cast<char*>(board.data()), sizeof(value_type) * board.size()); 	
+    if (!in) {
+	return false;
+    }
+
+    m_original = original;
+    m_board = board;
+
+    return true;
+
+}

@@ -68,6 +68,7 @@ private:
 
 
   bool save_match(const std::string& path);
+  bool load_match(const std::string& path);
 
   std::string next_untitled_name() const;
 

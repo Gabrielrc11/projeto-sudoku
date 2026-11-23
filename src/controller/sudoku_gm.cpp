@@ -32,14 +32,29 @@ bool SudokuGame::game_over() const {
 }
 
 void SudokuGame::setup(const RunningOptions& run_opt) {
-  try {
-    m_puzzles = read_puzzles(run_opt.input_file);
-  } catch (const std::runtime_error& error) {
-    sudoku_view::print_error(error.what());
-    exit(1);
+  if (!run_opt.input_file.empty()) {
+      try {
+	m_puzzles = read_puzzles(run_opt.input_file);
+      } catch (const std::runtime_error& error) {
+	sudoku_view::print_error(error.what());
+	exit(1);
+      }
   }
+
   m_checks_left = run_opt.checks_left;
   m_max_checks = run_opt.checks_left;
+
+  if (!run_opt.match.empty()) {
+      if (!load_match(run_opt.match)) {
+	  sudoku_view::print_error("Couldn't load the match from '" + run_opt.match + "'.");
+	  exit(1);
+      }
+
+      m_game_state = game_state_e::PLAYING;
+  } else if (m_puzzles.empty()) {
+      sudoku_view::print_error("No puzzle file was provided.");
+      exit(1);
+  }
 }
 
 bool SudokuGame::save_match(const std::string& path) {
@@ -70,6 +85,116 @@ bool SudokuGame::save_match(const std::string& path) {
   m_match_file = path;
   m_has_save_file = true;
   return true;
+}
+
+bool SudokuGame::load_match(const std::string &path) {
+    std::error_code error;
+    std::uintmax_t file_size = std::filesystem::file_size(path, error);
+
+    if (error) {
+	return false;
+    }
+
+    constexpr std::uintmax_t board_size = 2ULL * SudokuBoard::max_dim * SudokuBoard::max_dim * sizeof(SudokuBoard::value_type);
+
+    constexpr std::uintmax_t header_size = board_size + 2ULL * sizeof(short) + sizeof(std::uint32_t);
+
+    constexpr std::uintmax_t move_size = sizeof(std::uint8_t) + 2 * sizeof(std::uint8_t) + sizeof(SudokuBoard::value_type);
+
+    if (file_size < header_size || (file_size-header_size) % move_size != 0) {
+	return false;
+    }
+
+    std::ifstream file(path, std::ios::binary);
+
+    if (!file.is_open()) {
+	return false;
+    }
+
+    SudokuBoard loaded_board;
+
+    if (!loaded_board.read_binary(file)) {
+	return false;
+    }
+
+    short loaded_max_checks;
+    short loaded_checks_left;
+
+    file.read(reinterpret_cast<char*>(&loaded_max_checks), sizeof(loaded_max_checks));
+
+    file.read(reinterpret_cast<char*>(&loaded_checks_left), sizeof(loaded_checks_left));
+
+    if (!file || loaded_max_checks < 0 || loaded_checks_left < 0 || loaded_checks_left > loaded_max_checks) {
+	return false;
+    }
+    
+    std::uint32_t n_moves;
+    file.read(reinterpret_cast<char*>(&n_moves), sizeof(n_moves));
+
+    if (!file || n_moves > 1000000 || n_moves != (file_size - header_size) / move_size) {
+	return false;
+    }
+
+    std::vector<Move> loaded_history;
+    loaded_history.reserve(n_moves);
+
+    for (std::uint32_t i = 0; i < n_moves; ++i) {
+	std::uint8_t type;
+	std::uint8_t row;
+	std::uint8_t col;
+	SudokuBoard::value_type previous_value;
+
+	file.read(reinterpret_cast<char*>(&type), sizeof(type));
+	file.read(reinterpret_cast<char*>(&row), sizeof(row));
+	file.read(reinterpret_cast<char*>(&col), sizeof(col));
+	file.read(reinterpret_cast<char*>(&previous_value), sizeof(previous_value));
+
+	if (!file) {
+	    return false;
+	}
+	
+	if((type != static_cast<std::uint8_t>(command_e::PLACE) &&
+		    type != static_cast<std::uint8_t>(command_e::REMOVE)) ||
+		row < 0 || row >= SudokuBoard::max_dim ||
+		col < 0 || col >= SudokuBoard::max_dim ||
+		previous_value < -9 || previous_value > 9 ||
+		previous_value == 0) {
+	    return false;
+	}
+
+	loaded_history.emplace_back(static_cast<command_e>(type), row, col, previous_value);
+    }
+    
+    for (int row = 0; row < SudokuBoard::max_dim; ++row) {
+	for (int col = 0; col < SudokuBoard::max_dim; ++col) {
+	    auto solution = loaded_board.solution(row,col);
+	    auto value = loaded_board.get(row,col);
+	    
+	    if (solution < 1 || solution > 9 || value < -9 || value > 9 || value == 0) {
+		return false;
+	    }
+
+	    if (value < 0 && -value != solution) {
+		return false;
+	    }
+
+	    if (loaded_board.is_const(row, col) && value != solution) {
+		return false;
+	    }
+	}
+    }
+
+    m_board = loaded_board;
+    m_max_checks = loaded_max_checks;
+    m_checks_left = loaded_checks_left;
+    m_history = std::move(loaded_history);
+
+    m_match_file = path;
+    m_has_save_file = true;
+    m_match_in_progress = true;
+    m_match_puzzle = m_current;
+
+    return true;
 }
 
 std::string SudokuGame::next_untitled_name() const {
@@ -107,6 +232,17 @@ void SudokuGame::process_events() {
 	      m_msg = "Invalid option. Choose a number from 1 to 5.";
 	  } else {
 	      m_choice = option;
+
+	      if (m_choice == 3) {
+		  std::cout << "Enter the saved game filename: ";
+		  std::getline(std::cin, m_pending_file);
+
+
+		  if (m_pending_file.empty()) {
+		      m_msg = "No filename provided.";
+		      m_choice = 0;
+		  }
+	      }
 	  }
       } catch (const std::exception&) {
 	  m_msg = "Invalid option. Choose a number from 1 to 5.";
@@ -118,7 +254,11 @@ void SudokuGame::process_events() {
     m_command = parse_command(input, m_msg);
 
     if (m_command.type == command_e::BACK) {
-	m_game_state = game_state_e::MAIN_MENU; 
+	if (m_puzzles.empty()) {
+	    m_game_state = game_state_e::QUITTING;
+	} else {
+	    m_game_state = game_state_e::MAIN_MENU; 
+	}
     } else if (m_command.type == command_e::PLACE) {
 	auto value_prev = m_board.get(m_command.row, m_command.col);
 	bool done = m_board.place(m_command.row, m_command.col, m_command.digit);
@@ -236,7 +376,7 @@ void SudokuGame::update() {
           m_history.clear();
           m_checks_left = m_max_checks;
           m_has_save_file = false;
-          m_match_file = "untitled_001.skm";
+          m_match_file = next_untitled_name();
           m_match_in_progress = true;
           m_match_puzzle = m_current;
 	      }
@@ -247,6 +387,14 @@ void SudokuGame::update() {
 	      m_current++;
 	  }
       } else if (m_choice == 3) {
+	  if (load_match(m_pending_file)) {
+	      m_game_state = game_state_e::PLAYING;
+	      m_msg = "Match loaded successgully.";
+	  } else {
+	      m_msg = "Couldn't load the match from '" + m_pending_file + "'.";
+	  }
+
+	  m_pending_file.clear();
       } else if (m_choice == 4) {
 	  m_game_state = game_state_e::QUITTING;
       } else if (m_choice == 5) {
