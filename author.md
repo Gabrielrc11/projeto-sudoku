@@ -4,7 +4,7 @@
 
 - Nome: Gabriel Henrique Rocha de Carvalho / Leandro Antony Batista Lemos
 - Email: gabrielhenriquerc11@gmail.com / leanttonny@gmail.com
-- Turma: T01
+- Turma: DIM0176 - PROGRAMAÇÃO I - T01 (2026.2)
 
 ## Introdução
 
