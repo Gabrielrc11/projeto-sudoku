@@ -2,8 +2,6 @@
 
 ## Identificação Pessoal
 
-_Preencha os dados abaixo para identificar a autoria do trabalho._
-
 - Nome: Gabriel Henrique Rocha de Carvalho / Leandro Antony Batista Lemos
 - Email: gabrielhenriquerc11@gmail.com / leanttonny@gmail.com
 - Turma: T01
@@ -18,8 +16,6 @@ Gabriel: Dificuldade com a serialização de binário.
 Leandro: Hovue dificuldade com com a implementação so salvamento e carregamento das partidas, devido ser o primeiro contato com a serialização binária, foi bem trabalhoso de cuidar disso. Não tanto uma dificuldade, mas algo que parou por um momento a produção para reflexão foi a implementação do MVC e gerir os arquivos dentro desse modelo de execução.
 
 ## Pontuação do projeto
-
-_Preencha os itens que você implementou, indicando qual a nota esperada para cada item._
 
 | Item                                                                                                                                                                           | Valor máximo | Valor esperado |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :----------: | :------------: |
