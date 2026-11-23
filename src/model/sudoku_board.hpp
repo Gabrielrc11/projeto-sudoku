@@ -70,6 +70,12 @@ public:
 
   std::vector<value_type> digits_left() const;
 
+  /// Returns true when every cell of the board holds a digit.
+  bool is_full() const;
+
+  /// Returns true when every cell matches the puzzle solution.
+  bool is_solved() const;
+
   void write_binary(std::ostream& out) const;
 
   bool read_binary(std::istream& in);

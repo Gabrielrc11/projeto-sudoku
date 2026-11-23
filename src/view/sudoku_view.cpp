@@ -22,7 +22,7 @@ namespace sudoku_view {
 
     }
 
-    void print_board(const SudokuBoard& board, int row, int col, bool show_check) {
+    void print_board(const SudokuBoard& board, int row, int col, bool show_check, bool show_result) {
       std::cout << TColor::colorize("    1 2 3   4 5 6   7 8 9\n", TColor::MAGENTA)
 		<< "  +-------+-------+-------+\n";
 
@@ -44,6 +44,9 @@ namespace sudoku_view {
 	    std::string digit = std::to_string(value);
 	    if (show_check && !board.is_const(i, j)) {
 	      short color = board.is_correct(i, j) ? TColor::GREEN : TColor::RED;
+	      std::cout << TColor::colorize(digit, color) << " ";
+	    } else if (show_result && !board.is_const(i, j)) {
+	      short color = board.is_correct(i, j) ? TColor::BLUE : TColor::RED;
 	      std::cout << TColor::colorize(digit, color) << " ";
 	    } else {
 	      std::cout << digit << " ";
@@ -145,7 +148,23 @@ namespace sudoku_view {
 			  << TColor::colorize("  r <row> <col>            -> remove digit\n", TColor::GREEN)
 			  << TColor::colorize("  c                        -> check moves\n", TColor::GREEN)
 			  << TColor::colorize("  u                        -> undo last play\n", TColor::GREEN)
-			  << TColor::colorize("  s [filename]             -> save game (default name if 'filename' is omitted)\n\n", TColor::GREEN);
-		std::cout << TColor::colorize("Enter command > ", TColor::BRIGHT_GREEN);
+			  << TColor::colorize("  s [filename]             -> save game (default name if 'filename' is omitted)\n", TColor::GREEN);
+		if (board.is_full()) {
+			std::cout << TColor::colorize("  f                        -> finish match\n", TColor::GREEN);
+		}
+		std::cout << TColor::colorize("\nEnter command > ", TColor::BRIGHT_GREEN);
+	}
+
+	void print_finish(const SudokuBoard& board, bool solved) {
+		std::cout << TColor::colorize("|--------[ FINISHED MATCH ]--------|\n\n", TColor::BRIGHT_BLUE);
+
+		print_board(board, -1, -1, false, true);
+
+		if (solved) {
+			std::cout << TColor::colorize("\nCongratulations, you solved the puzzle!\n", TColor::BRIGHT_GREEN);
+		} else {
+			std::cout << TColor::colorize("\nSorry, you lost. The digits in red are wrong.\n", TColor::BRIGHT_RED);
+		}
+		std::cout << TColor::colorize("Press enter to go back to the main menu.\n", TColor::BRIGHT_GREEN);
 	}
 }

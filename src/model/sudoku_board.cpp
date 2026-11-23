@@ -25,6 +25,19 @@ std::vector<SudokuBoard::value_type> SudokuBoard::digits_left() const {
   return digits;
 }
 
+bool SudokuBoard::is_full() const {
+  return std::all_of(m_board.begin(), m_board.end(), [](value_type value) { return value > 0; });
+}
+
+bool SudokuBoard::is_solved() const {
+  for (std::size_t i = 0; i < m_board.size(); i++) {
+    if (m_board[i] != std::abs(m_original[i])) {
+      return false;
+    }
+  }
+  return true;
+}
+
 bool SudokuBoard::place (int row, int col, int value) {
     if (row < 0 || row > 8 || col < 0 || col > 8 || is_const(row, col)) {
 	return false;

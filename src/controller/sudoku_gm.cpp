@@ -310,6 +310,12 @@ void SudokuGame::process_events() {
 	    }
 	}
 
+    } else if (m_command.type == command_e::FINISH) {
+	if (m_board.is_full()) {
+	    m_game_state = game_state_e::ENDING;
+	} else {
+	    m_msg = "The board must be completely filled before finishing the match.";
+	}
     } else if (m_command.type == command_e::SAVE) {
 	std::string target;
 	if (m_command.filename.empty()) {
@@ -354,6 +360,21 @@ void SudokuGame::process_events() {
     }
     m_msg.clear();
     m_game_state = game_state_e::PLAYING;
+  } else if (m_game_state == game_state_e::ENDING) {
+    std::string input = "not_enter";
+    while (!input.empty()) {
+      std::getline(std::cin, input);
+    }
+    m_match_in_progress = false;
+    m_history.clear();
+    m_msg.clear();
+
+    if (m_puzzles.empty()) {
+      m_game_state = game_state_e::QUITTING;
+    } else {
+      m_current = (m_current + 1) % m_puzzles.size();  // Next puzzle in circular order.
+      m_game_state = game_state_e::MAIN_MENU;
+    }
   } else if (m_game_state == game_state_e::HELPING) {
     std::string input = "not_enter";
     while (!input.empty()) {
@@ -416,5 +437,7 @@ void SudokuGame::render() const {
     sudoku_view::print_action(m_board, m_checks_left, m_match_file, m_msg, false);
   } else if (m_game_state == game_state_e::CHECKING) {
     sudoku_view::print_action(m_board, m_checks_left, m_match_file, m_msg, true);
+  } else if (m_game_state == game_state_e::ENDING) {
+    sudoku_view::print_finish(m_board, m_board.is_solved());
   }
 }

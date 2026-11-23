@@ -12,6 +12,7 @@ enum class command_e : std::uint8_t {
   CHECK,
   UNDO,
   SAVE,
+  FINISH,
 };
 
 struct Command {

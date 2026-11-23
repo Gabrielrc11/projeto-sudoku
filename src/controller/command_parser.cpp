@@ -91,12 +91,18 @@ Command parse_command(const std::string& input, std::string& error_msg) {
     command.type = command_e::REMOVE;
     command.row = row;
     command.col = col - 1;
-  } else if (name == "c" || name == "u") {
+  } else if (name == "c" || name == "u" || name == "f") {
     if (n_args != 0) {
       error_msg = "Command '" + name + "' takes no arguments.";
       return command;
     }
-    command.type = (name == "c") ? command_e::CHECK : command_e::UNDO;
+    if (name == "c") {
+      command.type = command_e::CHECK;
+    } else if (name == "u") {
+      command.type = command_e::UNDO;
+    } else {
+      command.type = command_e::FINISH;
+    }
   } else if (name == "s") {
     if (n_args > 1) {
       error_msg = "Usage: s [filename].";
