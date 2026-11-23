@@ -42,6 +42,9 @@ int main(int argc, char** argv) {
   SudokuGame game;
   // Set up simulation.
   game.setup(runop);
+
+  game.update();
+  game.render();
   // The Game Loop (Architecture)
   while (not game.game_over()) {
     game.process_events();
