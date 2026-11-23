@@ -10,6 +10,7 @@
 #include "../view/sudoku_view.hpp"
 #include "../controller/command_parser.hpp"
 #include "../model/sudoku_board.hpp"
+#include "tcolor.hpp"
 
 namespace {
 
@@ -238,7 +239,7 @@ void SudokuGame::process_events() {
 	      m_choice = option;
 
 	      if (m_choice == 3) {
-		  std::cout << "Enter the saved game filename: ";
+		  std::cout << TColor::colorize("File to load > ", TColor::YELLOW);
 		  std::getline(std::cin, m_pending_file);
 
 

@@ -1,0 +1,1187 @@
+#ifndef COMMAND_PARSER_HPP
+#define COMMAND_PARSER_HPP
+
+#include <cstdint>
+#include <string>
+
+enum class command_e : std::uint8_t {
+  NONE,
+  BACK,
+  PLACE,
+  REMOVE,
+  CHECK,
+  UNDO,
+  SAVE,
+  FINISH,
+};
+
+struct Command {
+  command_e type = command_e::NONE;
+  int row = -1;
+  int col = -1;
+  int digit = 0;
+  std::string filename;
+};
+
+Command parse_command(const std::string& input, std::string& error_msg);
+
+#endif#ifndef MODULE_CLI_HPP
+#define MODULE_CLI_HPP
+
+#include <string>
+
+struct RunningOptions {
+    std::string match;
+    std::string input_file;
+    short checks_left;
+
+    RunningOptions() {
+	checks_left = 3;
+    }
+};
+
+RunningOptions parse_cli_arguments(int argc, char** argv);
+
+#endif#ifndef SUDOKU_GAME_H
+#define SUDOKU_GAME_H
+
+/*!
+ *  Sudoku game class header
+ */
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "../model/sudoku_board.hpp"
+#include "command_parser.hpp"  // where Command is defined.
+#include "module_cli.hpp"  // where RunningOptions is defined.
+
+/// Game class representing a Life Game simulation manager.
+class SudokuGame {
+private:
+  //=== Structs
+
+  //!< Possible game states.
+  enum class game_state_e : std::uint8_t {
+    STARTING = 0,  //!< Beginning the game.
+    WELCOME,
+    MAIN_MENU,
+    ENDING,
+    HELPING,
+    QUITTING,
+    PLAYING,
+    CHECKING,
+    CONFIRMING_OVERWRITE,
+    // TODO: add/modify your own game states here.
+  };
+
+  struct Move {
+      command_e type;
+      int row;
+      int col;
+      SudokuBoard::value_type previous_value;
+
+      Move(command_e command, int _row, int _col, SudokuBoard::value_type value_prev) {
+	  type = command;
+	  row = _row;
+	  col = _col;
+	  previous_value = value_prev;
+      }
+  };
+
+  //=== Data members
+
+  game_state_e m_game_state;           //!< Current game state.
+  std::vector<SudokuBoard> m_puzzles;  //!< List of valid puzzles to be offered to player.
+  SudokuBoard m_board;
+
+  std::size_t m_current = 0;	//!< Index of the actual puzzle in the main menu.
+  int m_choice = 0;		//!< Option typed by the user (0 = none).
+  std::string m_msg;		//!< Text shown in the MSG field.
+  short m_checks_left = 3;	//!< Number of checks the player can still use.
+  short m_max_checks = 3;	//!< Maximum number of checks per game.
+  std::string m_match_file;	//!< File where the current match is saved.
+  bool m_has_save_file = false;	//!< True once the player has saved the match to a file.
+  std::string m_pending_file;	//!< File waiting for overwrite confirmation.
+  bool m_match_in_progress = false;	//!< True while there is a match that can be resumed.
+  std::size_t m_match_puzzle = 0;	//!< Index of the puzzle used by the match in progress.
+  Command m_command;		//!< Last command typed in the action screen.
+
+  std::vector<Move> m_history;
+
+  int m_last_row = -1;
+  int m_last_col = -1;
+
+  bool save_match(const std::string& path);
+  bool load_match(const std::string& path);
+
+  std::string next_untitled_name() const;
+
+public:
+  SudokuGame();
+  ~SudokuGame() = default;
+
+  static void usage(const std::string& error_msg = "");
+  void update();
+  void process_events();
+  void render() const;
+  void setup(const RunningOptions&);
+  bool game_over() const;
+};  // SudokuGame class.
+#endif
+#include "command_parser.hpp"
+
+#include <cctype>
+#include <sstream>
+#include <vector>
+
+namespace {
+
+bool parse_row(const std::string& token, int& row) {
+  if (token.size() != 1) {
+    return false;
+  }
+  char letter = std::toupper(token[0]);
+  if (letter < 'A' || letter > 'I') {
+    return false;
+  }
+  row = letter - 'A';
+  return true;
+}
+
+/// Converts a single digit token (1-9) to its integer value.
+bool parse_one_to_nine(const std::string& token, int& number) {
+  if (token.size() != 1 || token[0] < '1' || token[0] > '9') {
+    return false;
+  }
+  number = token[0] - '0';
+  return true;
+}
+
+}  // namespace
+
+Command parse_command(const std::string& input, std::string& error_msg) {
+  Command command;
+
+  if (input.empty()) {
+    command.type = command_e::BACK;
+    return command;
+  }
+
+  std::istringstream iss(input);
+  std::vector<std::string> tokens;
+  std::string token;
+  while (iss >> token) {
+    tokens.push_back(token);
+  }
+
+  if (tokens.empty()) {
+    error_msg = "Empty command. Press enter with nothing typed to go back.";
+    return command;
+  }
+
+  const std::string& name = tokens[0];
+  std::size_t n_args = tokens.size() - 1;
+
+  if (name == "p") {
+    if (n_args != 3) {
+      error_msg = "Usage: p <row> <col> <digit>.";
+      return command;
+    }
+    int row, col, digit;
+    if (!parse_row(tokens[1], row)) {
+      error_msg = "Invalid row '" + tokens[1] + "'. Use A-I.";
+      return command;
+    }
+    if (!parse_one_to_nine(tokens[2], col)) {
+      error_msg = "Invalid column '" + tokens[2] + "'. Use 1-9.";
+      return command;
+    }
+    if (!parse_one_to_nine(tokens[3], digit)) {
+      error_msg = "Invalid digit '" + tokens[3] + "'. Use 1-9.";
+      return command;
+    }
+    command.type = command_e::PLACE;
+    command.row = row;
+    command.col = col - 1;
+    command.digit = digit;
+  } else if (name == "r") {
+    if (n_args != 2) {
+      error_msg = "Usage: r <row> <col>.";
+      return command;
+    }
+    int row, col;
+    if (!parse_row(tokens[1], row)) {
+      error_msg = "Invalid row '" + tokens[1] + "'. Use A-I.";
+      return command;
+    }
+    if (!parse_one_to_nine(tokens[2], col)) {
+      error_msg = "Invalid column '" + tokens[2] + "'. Use 1-9.";
+      return command;
+    }
+    command.type = command_e::REMOVE;
+    command.row = row;
+    command.col = col - 1;
+  } else if (name == "c" || name == "u" || name == "f") {
+    if (n_args != 0) {
+      error_msg = "Command '" + name + "' takes no arguments.";
+      return command;
+    }
+    if (name == "c") {
+      command.type = command_e::CHECK;
+    } else if (name == "u") {
+      command.type = command_e::UNDO;
+    } else {
+      command.type = command_e::FINISH;
+    }
+  } else if (name == "s") {
+    if (n_args > 1) {
+      error_msg = "Usage: s [filename].";
+      return command;
+    }
+    command.type = command_e::SAVE;
+    if (n_args == 1) {
+      command.filename = tokens[1];
+    }
+  } else {
+    error_msg = "Unknown command '" + name + "'.";
+  }
+
+  return command;
+}
+#include <filesystem>
+#include "sudoku_gm.hpp"
+
+RunningOptions parse_cli_arguments(int argc, char** argv) {
+  RunningOptions run_opt;
+  for (int i = 1; i < argc; ++i) {
+      std::string param = argv[i];
+    
+      if (param == "-h") {
+	  SudokuGame::usage();
+      } else if (param == "-c") {
+	  if (i+1 >= argc) {
+	      SudokuGame::usage("Error: Missing argument for -c.");
+	  }
+	  param = argv[++i];
+	  try {
+	      int number = std::stoi(param);
+	      if (number <= 0) {
+		  SudokuGame::usage("Error: Number of checks must be a positive int");
+	      }
+	      run_opt.checks_left = number;
+	  } catch (const std::exception&) {
+	      SudokuGame::usage("Error: Number of checks must be a positive int");
+	  }
+      } else if (param == "-m") {
+	  if (i+1 >= argc) {
+	      SudokuGame::usage("Error: Missing argument for -m.");
+	  }
+	  param = argv[++i];
+	  std::string file_extension = std::filesystem::path(param).extension();
+	  if (file_extension != ".skm") {
+	      SudokuGame::usage("Error: Match file extension must be .skm");
+	  }
+	  run_opt.match = param;
+      } else if (param[0] == '-') {
+	  SudokuGame::usage("Error: Invalid option: " + param);
+      } else {
+	  std::string file_extension = std::filesystem::path(param).extension();
+	  if (file_extension != ".skp" && file_extension != ".txt") {
+	      SudokuGame::usage("Error: Match file extension must be .skp");
+	  }
+	  run_opt.input_file = param;
+      }
+  }
+  return run_opt;
+}
+#include "sudoku_gm.hpp"
+
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+
+#include "../model/puzzle_loader.hpp"
+#include "../view/sudoku_view.hpp"
+#include "../controller/command_parser.hpp"
+#include "../model/sudoku_board.hpp"
+#include "tcolor.hpp"
+
+namespace {
+
+/// Returns the cell name used in the board, e.g. row 2, col 4 -> "C5".
+std::string cell_name(int row, int col) {
+  return std::string(1, static_cast<char>('A' + row)) + std::to_string(col + 1);
+}
+
+}  // namespace
+
+SudokuGame::SudokuGame() : m_game_state{ game_state_e::STARTING } {}
+
+void SudokuGame::usage(const std::string& msg) {
+  sudoku_view::print_usage(msg);
+  exit(not msg.empty() ? 1 : 0);
+}
+
+bool SudokuGame::game_over() const { 
+  return m_game_state == game_state_e::QUITTING;
+}
+
+void SudokuGame::setup(const RunningOptions& run_opt) {
+  if (!run_opt.input_file.empty()) {
+      try {
+	m_puzzles = read_puzzles(run_opt.input_file);
+      } catch (const std::runtime_error& error) {
+	sudoku_view::print_error(error.what());
+	exit(1);
+      }
+  }
+
+  m_checks_left = run_opt.checks_left;
+  m_max_checks = run_opt.checks_left;
+
+  if (!run_opt.match.empty()) {
+      if (!load_match(run_opt.match)) {
+	  sudoku_view::print_error("Couldn't load the match from '" + run_opt.match + "'.");
+	  exit(1);
+      }
+
+      m_game_state = game_state_e::WELCOME;
+  } else if (m_puzzles.empty()) {
+      sudoku_view::print_error("No puzzle file was provided.");
+      exit(1);
+  }
+}
+
+bool SudokuGame::save_match(const std::string& path) {
+  std::ofstream file(path, std::ios::binary);
+  if (!file.is_open()) {
+    return false;
+  }
+
+  m_board.write_binary(file);
+  file.write(reinterpret_cast<const char*>(&m_max_checks), sizeof(m_max_checks));
+  file.write(reinterpret_cast<const char*>(&m_checks_left), sizeof(m_checks_left));
+
+  auto n_moves = static_cast<std::uint32_t>(m_history.size());
+  file.write(reinterpret_cast<const char*>(&n_moves), sizeof(n_moves));
+  for (const Move& move : m_history) {
+    auto type = static_cast<std::uint8_t>(move.type);
+    auto row = static_cast<std::int8_t>(move.row);
+    auto col = static_cast<std::int8_t>(move.col);
+    file.write(reinterpret_cast<const char*>(&type), sizeof(type));
+    file.write(reinterpret_cast<const char*>(&row), sizeof(row));
+    file.write(reinterpret_cast<const char*>(&col), sizeof(col));
+    file.write(reinterpret_cast<const char*>(&move.previous_value), sizeof(move.previous_value));
+  }
+
+  if (!file) {
+    return false;
+  }
+  m_match_file = path;
+  m_has_save_file = true;
+  return true;
+}
+
+bool SudokuGame::load_match(const std::string &path) {
+    std::error_code error;
+    std::uintmax_t file_size = std::filesystem::file_size(path, error);
+
+    if (error) {
+	return false;
+    }
+
+    constexpr std::uintmax_t board_size = 2ULL * SudokuBoard::max_dim * SudokuBoard::max_dim * sizeof(SudokuBoard::value_type);
+
+    constexpr std::uintmax_t header_size = board_size + 2ULL * sizeof(short) + sizeof(std::uint32_t);
+
+    constexpr std::uintmax_t move_size = sizeof(std::uint8_t) + 2 * sizeof(std::uint8_t) + sizeof(SudokuBoard::value_type);
+
+    if (file_size < header_size || (file_size-header_size) % move_size != 0) {
+	return false;
+    }
+
+    std::ifstream file(path, std::ios::binary);
+
+    if (!file.is_open()) {
+	return false;
+    }
+
+    SudokuBoard loaded_board;
+
+    if (!loaded_board.read_binary(file)) {
+	return false;
+    }
+
+    short loaded_max_checks;
+    short loaded_checks_left;
+
+    file.read(reinterpret_cast<char*>(&loaded_max_checks), sizeof(loaded_max_checks));
+
+    file.read(reinterpret_cast<char*>(&loaded_checks_left), sizeof(loaded_checks_left));
+
+    if (!file || loaded_max_checks < 0 || loaded_checks_left < 0 || loaded_checks_left > loaded_max_checks) {
+	return false;
+    }
+    
+    std::uint32_t n_moves;
+    file.read(reinterpret_cast<char*>(&n_moves), sizeof(n_moves));
+
+    if (!file || n_moves > 1000000 || n_moves != (file_size - header_size) / move_size) {
+	return false;
+    }
+
+    std::vector<Move> loaded_history;
+    loaded_history.reserve(n_moves);
+
+    for (std::uint32_t i = 0; i < n_moves; ++i) {
+	std::uint8_t type;
+	std::uint8_t row;
+	std::uint8_t col;
+	SudokuBoard::value_type previous_value;
+
+	file.read(reinterpret_cast<char*>(&type), sizeof(type));
+	file.read(reinterpret_cast<char*>(&row), sizeof(row));
+	file.read(reinterpret_cast<char*>(&col), sizeof(col));
+	file.read(reinterpret_cast<char*>(&previous_value), sizeof(previous_value));
+
+	if (!file) {
+	    return false;
+	}
+	
+	if((type != static_cast<std::uint8_t>(command_e::PLACE) &&
+		    type != static_cast<std::uint8_t>(command_e::REMOVE)) ||
+		row < 0 || row >= SudokuBoard::max_dim ||
+		col < 0 || col >= SudokuBoard::max_dim ||
+		previous_value < -9 || previous_value > 9 ||
+		previous_value == 0) {
+	    return false;
+	}
+
+	loaded_history.emplace_back(static_cast<command_e>(type), row, col, previous_value);
+    }
+    
+    for (int row = 0; row < SudokuBoard::max_dim; ++row) {
+	for (int col = 0; col < SudokuBoard::max_dim; ++col) {
+	    auto solution = loaded_board.solution(row,col);
+	    auto value = loaded_board.get(row,col);
+	    
+	    if (solution < 1 || solution > 9 || value < -9 || value > 9 || value == 0) {
+		return false;
+	    }
+
+	    if (value < 0 && -value != solution) {
+		return false;
+	    }
+
+	    if (loaded_board.is_const(row, col) && value != solution) {
+		return false;
+	    }
+	}
+    }
+
+    m_board = loaded_board;
+    m_max_checks = loaded_max_checks;
+    m_checks_left = loaded_checks_left;
+    m_history = std::move(loaded_history);
+
+    m_match_file = path;
+    m_has_save_file = true;
+    m_match_in_progress = true;
+    m_match_puzzle = m_current;
+
+    return true;
+}
+
+std::string SudokuGame::next_untitled_name() const {
+  int counter = 1;
+  while (true) {
+    std::string number = std::to_string(counter);
+    if (number.size() < 3) {
+      number = std::string(3 - number.size(), '0') + number;
+    }
+    std::string name = "untitled_" + number + ".skm";
+    if (!std::filesystem::exists(name)) {
+      return name;
+    }
+    counter++;
+  }
+}
+
+void SudokuGame::process_events() {
+  if (m_game_state == game_state_e::WELCOME) {
+    std::string input = "not_enter";
+    while (!input.empty()) {
+      std::getline(std::cin, input);
+    }
+    if (!m_match_in_progress) {
+	m_game_state = game_state_e::MAIN_MENU;
+    } else {
+	m_game_state = game_state_e::PLAYING;
+    }
+  } else if (m_game_state == game_state_e::MAIN_MENU) {
+      m_msg.clear();
+      std::string input;
+      std::getline(std::cin, input);
+
+      m_choice = 0;
+      try {
+	  std::size_t pos;
+	  int option = std::stoi(input, &pos);
+	  if (pos != input.size() || option < 1 || option > 5) {
+	      m_msg = "Invalid option. Choose a number from 1 to 5.";
+	  } else {
+	      m_choice = option;
+
+	      if (m_choice == 3) {
+		  std::cout << TColor::colorize("File to load > ", TColor::YELLOW);
+		  std::getline(std::cin, m_pending_file);
+
+
+		  if (m_pending_file.empty()) {
+		      m_msg = "No filename provided.";
+		      m_choice = 0;
+		  }
+	      }
+	  }
+      } catch (const std::exception&) {
+	  m_msg = "Invalid option. Choose a number from 1 to 5.";
+      }
+  } else if (m_game_state == game_state_e::PLAYING) {
+    m_msg.clear();
+    std::string input;
+    std::getline(std::cin, input);
+    m_command = parse_command(input, m_msg);
+
+    if (m_command.type == command_e::BACK) {
+	if (m_puzzles.empty()) {
+	    m_game_state = game_state_e::QUITTING;
+	} else {
+		m_game_state = game_state_e::MAIN_MENU; 
+	}
+    } else if (m_command.type == command_e::PLACE) {
+	auto value_prev = m_board.get(m_command.row, m_command.col);
+	bool done = m_board.place(m_command.row, m_command.col, m_command.digit);
+	if (done) {
+	    m_last_row = m_command.row;
+	    m_last_col = m_command.col;
+	    Move last_move(m_command.type, m_command.row, m_command.col, value_prev);
+	    m_history.push_back(last_move);
+	    m_msg = "Place " + std::to_string(m_command.digit) + " at " + cell_name(m_command.row, m_command.col);
+	} else {
+	    m_msg = "Can't place " + std::to_string(m_command.digit) + " at " + cell_name(m_command.row, m_command.col) + "(Const Cell)";
+	}
+    } else if (m_command.type == command_e::REMOVE) {
+	auto value_prev = m_board.get(m_command.row, m_command.col);
+	bool done = m_board.remove(m_command.row, m_command.col);
+	if (done) {
+	    m_last_row = m_command.row;
+	    m_last_col = m_command.col;
+	    Move last_move(m_command.type, m_command.row, m_command.col, value_prev);
+	    m_history.push_back(last_move);
+	    m_msg = "Remove digit at " + cell_name(m_command.row, m_command.col);
+	} else {
+	    bool const_cell = m_board.is_const(m_command.row, m_command.col);
+	    if (const_cell) {
+		m_msg = "Can't remove digit at " + cell_name(m_command.row, m_command.col) + "(Const Cell)";
+	    } else {
+		m_msg = "Can't remove digit at " + cell_name(m_command.row, m_command.col) + "(No digit placed)";
+	    }
+	}
+      
+    } else if (m_command.type == command_e::CHECK) {
+	if (m_checks_left <= 0) {
+	    m_msg = "You have no checks left.";
+	} else {
+	    m_checks_left--;
+	    m_game_state = game_state_e::CHECKING;
+	    m_msg = "Checking done. Press enter to continue.";
+	}
+    } else if (m_command.type == command_e::UNDO) {
+	if (m_history.empty()) {
+	    m_msg = "There are no undo actions, make your move first.";
+	} else {
+	    Move restore = m_history.back();
+	    bool done = m_board.undo(restore.row, restore.col, restore.previous_value);
+	    if (done) {
+		m_last_row = restore.row;
+		m_last_col = restore.col;
+		m_msg = "Undo: ";
+		m_msg += (restore.previous_value < 0 ? "removing " : "replacing ");
+		m_msg += "digit at " + cell_name(restore.row, restore.col);
+
+		m_history.pop_back();
+	    } else {
+		m_msg = "Couldn't undo the last move.";
+	    }
+	}
+    } else if (m_command.type == command_e::FINISH) {
+	if (m_board.is_full()) {
+	    m_msg = m_board.is_solved() ? "Congratulations, you solved the puzzle!"
+	                                : "Sorry, you lost. The digits in red are wrong.";
+	    m_game_state = game_state_e::ENDING;
+	} else {
+	    m_msg = "The board must be completely filled before finishing the match.";
+	}
+    } else if (m_command.type == command_e::SAVE) {
+	std::string target;
+	if (m_command.filename.empty()) {
+	    target = m_has_save_file ? m_match_file : next_untitled_name();
+	} else {
+	    target = m_command.filename;
+	    bool is_current_file = m_has_save_file && target == m_match_file;
+	    if (!is_current_file && std::filesystem::exists(target)) {
+        m_pending_file = target;
+        m_msg = "File '" + target + "' already exists. Overwrite it? [y/n]";
+        m_game_state = game_state_e::CONFIRMING_OVERWRITE;
+        return;
+	    }
+	}
+
+	if (save_match(target)) {
+	    m_msg = "Match saved to '" + target + "'.";
+	} else {
+	    m_msg = "Couldn't save the match to '" + target + "'.";
+	}
+    }
+
+  } else if (m_game_state == game_state_e::CONFIRMING_OVERWRITE) {
+    std::string input;
+    std::getline(std::cin, input);
+
+    if (input == "y" || input == "Y") {
+	if (save_match(m_pending_file)) {
+	    m_msg = "Match saved to '" + m_pending_file + "'.";
+	} else {
+	    m_msg = "Couldn't save the match to '" + m_pending_file + "'.";
+	}
+    } else {
+	m_msg = "Save canceled.";
+    }
+    m_pending_file.clear();
+    m_game_state = game_state_e::PLAYING;
+  } else if (m_game_state == game_state_e::CHECKING) {
+    std::string input = "not_enter";
+    while (!input.empty()) {
+      std::getline(std::cin, input);
+    }
+    m_msg.clear();
+    m_game_state = game_state_e::PLAYING;
+  } else if (m_game_state == game_state_e::ENDING) {
+    std::string input = "not_enter";
+    while (!input.empty()) {
+      std::getline(std::cin, input);
+    }
+    m_match_in_progress = false;
+    m_history.clear();
+    m_msg.clear();
+
+    if (m_puzzles.empty()) {
+      m_game_state = game_state_e::QUITTING;
+    } else {
+      m_current = (m_current + 1) % m_puzzles.size();  // Next puzzle in circular order.
+      m_game_state = game_state_e::MAIN_MENU;
+    }
+  } else if (m_game_state == game_state_e::HELPING) {
+    std::string input = "not_enter";
+    while (!input.empty()) {
+      std::getline(std::cin, input);
+    }
+    m_game_state = game_state_e::MAIN_MENU;
+  }
+}
+
+
+void SudokuGame::update() {
+  if (m_game_state == game_state_e::STARTING) {
+    m_game_state = game_state_e::WELCOME;
+  } else if (m_game_state == game_state_e::MAIN_MENU) {
+      if (m_choice == 1) {
+	      m_game_state = game_state_e::PLAYING;
+	      bool is_new_match = !m_match_in_progress || m_match_puzzle != m_current;
+	      if (is_new_match) {
+          m_board = m_puzzles[m_current];
+          m_history.clear();
+          m_checks_left = m_max_checks;
+          m_has_save_file = false;
+          m_match_file = next_untitled_name();
+          m_match_in_progress = true;
+          m_match_puzzle = m_current;
+	      }
+      } else if (m_choice == 2) {
+	  if (m_current+1 == m_puzzles.size()) {
+	      m_current = 0;
+	  } else {
+	      m_current++;
+	  }
+      } else if (m_choice == 3) {
+	  if (load_match(m_pending_file)) {
+	      m_game_state = game_state_e::PLAYING;
+	      m_msg = "Match loaded successgully.";
+	  } else {
+	      m_msg = "Couldn't load the match from '" + m_pending_file + "'.";
+	  }
+
+	  m_pending_file.clear();
+      } else if (m_choice == 4) {
+	  m_game_state = game_state_e::QUITTING;
+      } else if (m_choice == 5) {
+	  m_game_state = game_state_e::HELPING;
+      }
+      m_choice = 0;
+  }
+}
+
+void SudokuGame::render() const {
+  sudoku_view::screen_flush();
+  if (m_game_state == game_state_e::WELCOME) {
+    if (m_match_file.empty()) {
+      sudoku_view::print_welcome();
+    } else {
+	sudoku_view::print_resume_welcome(m_match_file);
+    }
+  } else if (m_game_state == game_state_e::MAIN_MENU) {
+      sudoku_view::print_menu(m_puzzles[m_current], m_msg);
+  } else if (m_game_state == game_state_e::HELPING) {
+      sudoku_view::help_mode();
+  } else if (m_game_state == game_state_e::PLAYING || m_game_state == game_state_e::CONFIRMING_OVERWRITE) {
+    sudoku_view::print_action(m_board, m_board.getOriginal(), m_checks_left, m_match_file, m_msg, false, m_last_row, m_last_col);
+  } else if (m_game_state == game_state_e::CHECKING || m_game_state == game_state_e::ENDING) {
+    sudoku_view::print_action(m_board, m_board.getOriginal(), m_checks_left, m_match_file, m_msg, true, m_last_row, m_last_col);
+  }
+}
+#ifndef PUZZLE_LOADER_HPP
+#define PUZZLE_LOADER_HPP
+
+#include "sudoku_board.hpp"
+
+std::vector<SudokuBoard> read_puzzles(const std::string& file_path);
+
+#endif#ifndef SUDOKU_BOARD_H
+#define SUDOKU_BOARD_H
+
+/*!
+ * Sudoku board.
+ */
+
+/// This class stores values for a 9x9 Sudoku board.
+#include <algorithm>
+#include <cstdlib>
+#include <vector>
+#include <fstream>
+#include <istream>
+#include <ostream>
+#include <array>
+class SudokuBoard {
+public:
+  using value_type = short;
+  static constexpr value_type max_dim{ 9 };
+
+private:
+  std::array<value_type, max_dim * max_dim> m_original;
+  std::array<value_type, max_dim * max_dim> m_board;
+
+public:
+  SudokuBoard();
+
+  SudokuBoard(const SudokuBoard& board) {
+      m_original = board.m_original;
+      m_board = board.m_board;
+  }
+  
+  value_type get(int i, int j) const {
+      if (i >= 0 && i < 9 && j >= 0 && j < 9) {
+	return m_board[i * max_dim + j];
+      }
+      return 0;
+  }
+
+  void set(int i, int j, value_type value) {
+      if (i >= 0 && i < 9 && j >= 0 && j < 9) {
+	  m_original[i*max_dim + j] = value;
+	  m_board[i*max_dim + j] = value;
+      }
+  }
+
+  void set(int i, value_type value) {
+      if (i >= 0 && i < 81) {
+	  m_original[i] = value;
+	  m_board[i] = value;
+      }
+  }
+
+  bool is_const(int row, int col) const {
+      return m_original[row*max_dim + col] > 0;
+  }
+
+  value_type solution(int row, int col) const {
+      return std::abs(m_original[row * max_dim + col]);
+  }
+
+  bool is_correct(int row, int col) const {
+      return m_board[row * max_dim + col] == solution(row, col);
+  }
+
+  bool place(int row, int col, int value);
+  
+  bool undo(int row, int col, int value);
+
+  bool remove(int row, int col);
+
+  std::vector<value_type> digits_left() const;
+
+  /// Returns true when every cell of the board holds a digit.
+  bool is_full() const;
+
+  /// Returns true when every cell matches the puzzle solution.
+  bool is_solved() const;
+
+  void write_binary(std::ostream& out) const;
+
+  bool read_binary(std::istream& in);
+
+  std::array<value_type, max_dim*max_dim> getOriginal() const;
+
+};
+
+#endif
+#include "puzzle_loader.hpp"
+
+#include <cstdlib>
+#include <fstream>
+#include <stdexcept>
+
+std::vector<SudokuBoard> read_puzzles(const std::string& file_path) {
+  std::ifstream file(file_path);
+  if (!file.is_open()) {
+    throw std::runtime_error("Couldn't open " + file_path);
+  }
+
+  std::vector<SudokuBoard> puzzles;
+  SudokuBoard::value_type value;
+
+  while (file >> value) {
+    SudokuBoard current_board;
+    for (int i = 0; i < SudokuBoard::max_dim * SudokuBoard::max_dim; i++) {
+      if (i > 0 && !(file >> value)) {
+        throw std::runtime_error("Incomplete puzzle.");
+      }
+      if (std::abs(value) == 0 || std::abs(value) > 9) {
+        throw std::runtime_error("Invalid value.");
+      }
+      current_board.set(i, value);
+    }
+    puzzles.push_back(current_board);
+  }
+
+  if (puzzles.empty()) {
+    throw std::runtime_error("No puzzles found...");
+  }
+  return puzzles;
+}
+#include "sudoku_board.hpp"
+
+#include <algorithm>
+#include "tcolor.hpp"
+
+SudokuBoard::SudokuBoard() {
+  // Empty board.
+  std::fill(m_original.begin(), m_original.end(), 0);
+  std::fill(m_board.begin(), m_board.end(), 0);
+}
+
+std::vector<SudokuBoard::value_type> SudokuBoard::digits_left() const {
+  int digit_count[max_dim + 1] = {};
+  for (auto value : m_board) {
+    if (value > 0) {
+      digit_count[value]++;
+    }
+  }
+
+  std::vector<value_type> digits;
+  for (value_type digit = 1; digit <= max_dim; digit++) {
+    if (digit_count[digit] < max_dim) {
+      digits.push_back(digit);
+    }
+  }
+  return digits;
+}
+
+bool SudokuBoard::is_full() const {
+  return std::all_of(m_board.begin(), m_board.end(), [](value_type value) { return value > 0; });
+}
+
+bool SudokuBoard::is_solved() const {
+  for (std::size_t i = 0; i < m_board.size(); i++) {
+    if (m_board[i] != std::abs(m_original[i])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool SudokuBoard::place (int row, int col, int value) {
+    if (row < 0 || row > 8 || col < 0 || col > 8 || is_const(row, col)) {
+	return false;
+    }
+    m_board[row*max_dim + col] = value;
+    return true;
+}
+
+bool SudokuBoard::undo (int row, int col, int value_prev) {
+    if (row < 0 || row > 8 || col < 0 || col > 8) {
+	return false;
+    }
+    m_board[row*max_dim + col] = value_prev;
+    return true;
+}
+
+bool SudokuBoard::remove (int row, int col) {
+    if (row < 0 || row > 8 || col < 0 || col > 8 || is_const(row, col) || m_board[row*max_dim + col] <= 0) {
+	return false;
+    }
+    m_board[row*max_dim + col] = m_original[row*max_dim + col];
+    return true;
+}
+
+void SudokuBoard::write_binary(std::ostream& out) const {
+    out.write(reinterpret_cast<const char*>(m_original.data()), sizeof(value_type) * m_original.size());
+    out.write(reinterpret_cast<const char*>(m_board.data()), sizeof(value_type) * m_board.size());
+}
+
+bool SudokuBoard::read_binary(std::istream &in) {
+    std::array<value_type, max_dim * max_dim> original;
+    std::array<value_type, max_dim * max_dim> board;
+
+    in.read(reinterpret_cast<char*>(original.data()), sizeof(value_type) * original.size());
+
+    if (!in) {
+	return false;
+    }
+
+    in.read(reinterpret_cast<char*>(board.data()), sizeof(value_type) * board.size()); 	
+    if (!in) {
+	return false;
+    }
+
+    m_original = original;
+    m_board = board;
+
+    return true;
+
+}
+
+std::array<short, 9*9> SudokuBoard::getOriginal() const {
+    return m_original;
+}
+#ifndef SUDOKU_VIEW_HPP
+#define SUDOKU_VIEW_HPP
+
+#include <string>
+#include <iostream>
+#include <sstream>
+
+#include "../lib/tcolor.hpp"
+#include "../model/sudoku_board.hpp"
+
+namespace sudoku_view {
+
+    void screen_flush();
+    void print_welcome();
+    void print_resume_welcome(const std::string& match_name);
+    void print_menu(const SudokuBoard& board, const std::string &msg);
+	void print_board(const SudokuBoard& board, const std::array<SudokuBoard::value_type, 9*9> &original, int row = -1, int col = -1, bool show_check = false);
+    void print_usage(const std::string& error_msg = "");
+    void print_error(const std::string& error_msg);
+    void help_mode();
+    void print_action(const SudokuBoard& board, const std::array<SudokuBoard::value_type, 9*9>& original , short checks_left, const std::string& match_file, const std::string& msg, bool show_check = false, int row = -1, int col = -1);
+
+}
+
+#endif
+#include "sudoku_view.hpp"
+#include "../model/sudoku_board.hpp"
+#include "tcolor.hpp"
+
+#include <iostream>
+
+namespace sudoku_view {
+
+    void screen_flush() {
+	std::cout << "\033[2J\033[H";
+    }
+
+    void print_welcome() {
+      std::ostringstream oss;
+
+      oss <<  "==================================================\n"
+		<< "  Welcome to a terminal version of Sudoku, v1.0\n"
+		<< "  Copyright (C) 2020-2026, Selan\n"
+		<< "==================================================\n\n";
+      std::cout << TColor::colorize(oss.str(), TColor::RED);
+      std::cout << TColor::colorize("Press enter to start.\n", TColor::BRIGHT_GREEN);
+
+    }
+    
+    void print_resume_welcome(const std::string& match_name) {
+      std::ostringstream oss;
+
+      oss <<  "==================================================\n"
+		<< "  Welcome to a terminal version of Sudoku, v1.0\n"
+		<< "  Copyright (C) 2020-2026, Selan\n"
+		<< "==================================================\n\n";
+      std::cout << TColor::colorize(oss.str(), TColor::RED);
+      std::cout << TColor::colorize("Press enter to resume match saved in \"" + match_name + "\n", TColor::BRIGHT_GREEN);
+    }
+
+    void print_board(const SudokuBoard& board, const std::array<SudokuBoard::value_type, 9*9>& original, int row, int col, bool show_check) {
+      std::cout << "     ";
+      if (col != -1) {			// Search place for placing V
+	  for (int i = 1; i < 10; ++i) {
+	     if (i == col+1) {
+		 std::cout << TColor::colorize("V", TColor::RED);
+		 break;
+	     }
+	     std::cout << "  ";
+	     if (i % 3 == 0) {
+		 std::cout << "  ";
+	     }
+	  }
+      }
+      std::cout << "\n";
+      std::cout << TColor::colorize("     1 2 3   4 5 6   7 8 9\n", TColor::BRIGHT_MAGENTA)
+		<<                  "   +-------+-------+-------+\n";
+
+      for (int i = 0; i < SudokuBoard::max_dim; i++) {
+	if (i > 0 && i % 3 == 0) {
+	  std::cout <<              "   |-------+-------+-------|\n";
+	}
+
+	std::cout << (row == i ? TColor::colorize(">", TColor::RED) : " ") << TColor::colorize(std::string(1, static_cast<char>('A' + i)), TColor::BRIGHT_MAGENTA) << " ";  // Sum ASCII value of 'A' to the row index to get the next letter.
+
+	for (int j = 0; j < SudokuBoard::max_dim; j++) {
+	  if (j % 3 == 0) {
+	    std::cout << "| ";
+	  }
+
+	  SudokuBoard::value_type value{ board.get(i, j) };
+
+	  if (value > 0) {
+	    std::string digit = std::to_string(value);
+	   
+	    if (show_check && !board.is_const(i, j)) {
+	      short color = board.is_correct(i, j) ? TColor::BRIGHT_GREEN : TColor::BRIGHT_RED;
+	      std::cout << TColor::colorize(digit, color) << " ";
+	    } else if (original[i*(SudokuBoard::max_dim) + j] < 0) {
+	      std::cout << TColor::colorize(digit, TColor::BRIGHT_CYAN) << " ";
+	    } else {
+	      std::cout << digit << " ";
+	    }
+	  } else {
+	    std::cout << "  ";
+	  }
+	}
+	std::cout << "|\n";
+      }
+      std::cout << "   +-------+-------+-------+\n";
+    }
+
+    void print_error(const std::string& error_msg) { std::cerr << error_msg << "\n"; }
+
+    void print_usage(const std::string& error_msg) {
+      if (!error_msg.empty()) {
+	print_error(error_msg);
+      }
+
+      std::cout << "Usage: sudoku [-c <num>] [-m <match_file.skm>] [-h] <input_puzzle_file.skp>\n"
+		<< "\tGame option:\n"
+		<< "\t\t-h <num>\tPrint this help text.\n"
+		<< "\t\t-c <num>\tNumber of checks per game. Default = 3.\n"
+		<< "\t\t-m <match.skm>\tLoads a sudoku match previously saves.\n"
+		<< "\t\t<input_puzzle_file.txt>\tFile that contains one or more puzzles.\n";
+    }
+
+    void print_menu(const SudokuBoard& board, const std::string& msg) {
+	std::cout << TColor::colorize("|--------[ MAIN SCREEN ]--------|\n", TColor::BRIGHT_BLUE);
+
+	print_board(board, board.getOriginal());
+	std::cout << TColor::colorize("MSG: [ ", TColor::BRIGHT_MAGENTA) << TColor::colorize((msg.empty() ? " " : msg), TColor::YELLOW) << TColor::colorize(" ]\n\n", TColor::BRIGHT_MAGENTA);
+
+	// Need to add 6-Save Game option if actual game not saved
+	std::cout << TColor::colorize("1-Play ", TColor::GREEN) << 
+	    TColor::colorize("|", TColor::BRIGHT_MAGENTA) << 
+	    TColor::colorize(" 2-New Game ", TColor::GREEN) <<
+	    TColor::colorize("|", TColor::BRIGHT_MAGENTA) << 
+	    TColor::colorize(" 3-Load Saved Game ", TColor::GREEN) << 
+	    TColor::colorize("|", TColor::BRIGHT_MAGENTA) << 
+	    TColor::colorize(" 4-Quit ", TColor::GREEN) <<
+	    TColor::colorize("|", TColor::BRIGHT_MAGENTA) << 
+	    TColor::colorize(" 5-Help ", TColor::GREEN);
+    
+	std::cout << "\nSelect option [1,5] > ";
+
+    }
+
+	void help_mode() {
+		std::cout << TColor::colorize("|--------[ HELP MODE ]--------|\n\n", TColor::BRIGHT_BLUE); 
+		std::ostringstream oss;
+		oss <<   "The goal of Sudoku is to fill a 9x9 grid so that each row, column\n" <<
+			 "and 3x3 region contain all of the difits between 1 and 9.\n\n" <<
+
+			 "\tThe Sudoku rules are:\n" <<
+			 "\t1. Each row, column, and nonet can contain each number\n" <<
+			 "\t   (typically 1 to 9) exactly once.\n" <<
+			 "\t2. The sum of all numbers in any nonet, row, or column\n" <<
+			 "\t   must be equal to 45.\n\n" <<
+
+			 "Press enter to go back.\n";
+		std::cout << TColor::colorize(oss.str(), TColor::BRIGHT_GREEN);
+	}
+
+	void print_info_line(const std::string& label, const std::string& value) {
+		std::cout << TColor::colorize(label + ": [ ", TColor::BRIGHT_MAGENTA)
+			  << TColor::colorize((value.empty() ? " " : value), TColor::BRIGHT_YELLOW)
+			  << TColor::colorize(" ]\n", TColor::BRIGHT_MAGENTA);
+	}
+
+	std::string format_digits(const std::vector<SudokuBoard::value_type>& digits) {
+		std::string text;
+		for (auto digit : digits) {
+			text += std::to_string(digit) + " ";
+		}
+		if (!text.empty()) {
+			text.pop_back();
+		}
+		return text;
+	}
+
+	void print_action(const SudokuBoard& board, const std::array<SudokuBoard::value_type, 9*9>& original, short checks_left, const std::string& match_file, const std::string& msg, bool show_check, int row, int col) {
+		std::cout << TColor::colorize("|--------[ ACTION MODE ]--------|\n", TColor::BRIGHT_BLUE);
+
+		print_board(board, original, row, col, show_check);
+		print_info_line("Checks left", std::to_string(checks_left));
+		print_info_line("Digits left", format_digits(board.digits_left()));
+		print_info_line("Match", match_file);
+		print_info_line("MSG", msg);
+
+		if (show_check) {
+			std::cout << TColor::colorize("Press enter to continue.\n", TColor::BRIGHT_GREEN);
+			return;
+		}
+
+		std::cout << TColor::colorize("\nCommands syntax:\n", TColor::CYAN)
+			  << TColor::colorize("  'enter' (nothing typed)  -> back to main menu\n", TColor::CYAN)
+			  << TColor::colorize("  p <row> <col> <digit>    -> place digit (row A-I, col 1-9, digit 1-9)\n", TColor::CYAN)
+			  << TColor::colorize("  r <row> <col>            -> remove digit\n", TColor::CYAN)
+			  << TColor::colorize("  c                        -> check moves\n", TColor::CYAN)
+			  << TColor::colorize("  u                        -> undo last play\n", TColor::CYAN)
+			  << TColor::colorize("  s [filename]             -> save game (default name if 'filename' is omitted)\n", TColor::CYAN);
+		if (board.is_full()) {
+			std::cout << TColor::colorize("  f                        -> finish game and see the result\n", TColor::BRIGHT_YELLOW);
+		}
+		std::cout << TColor::colorize("\nEnter command > ", TColor::BRIGHT_GREEN);
+	}
+}

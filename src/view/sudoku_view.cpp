@@ -94,9 +94,10 @@ namespace sudoku_view {
 
       std::cout << "Usage: sudoku [-c <num>] [-m <match_file.skm>] [-h] <input_puzzle_file.skp>\n"
 		<< "\tGame option:\n"
+		<< "\t\t-h <num>\tPrint this help text.\n"
 		<< "\t\t-c <num>\tNumber of checks per game. Default = 3.\n"
 		<< "\t\t-m <match.skm>\tLoads a sudoku match previously saves.\n"
-		<< "\t\t-h\tPrint this help text.\n";
+		<< "\t\t<input_puzzle_file.txt>\tFile that contains one or more puzzles.\n";
     }
 
     void print_menu(const SudokuBoard& board, const std::string& msg) {
@@ -167,15 +168,15 @@ namespace sudoku_view {
 			return;
 		}
 
-		std::cout << TColor::colorize("\nCommands syntax:\n", TColor::GREEN)
-			  << TColor::colorize("  'enter' (nothing typed)  -> back to main menu\n", TColor::GREEN)
-			  << TColor::colorize("  p <row> <col> <digit>    -> place digit (row A-I, col 1-9, digit 1-9)\n", TColor::GREEN)
-			  << TColor::colorize("  r <row> <col>            -> remove digit\n", TColor::GREEN)
-			  << TColor::colorize("  c                        -> check moves\n", TColor::GREEN)
-			  << TColor::colorize("  u                        -> undo last play\n", TColor::GREEN)
-			  << TColor::colorize("  s [filename]             -> save game (default name if 'filename' is omitted)\n", TColor::GREEN);
+		std::cout << TColor::colorize("\nCommands syntax:\n", TColor::CYAN)
+			  << TColor::colorize("  'enter' (nothing typed)  -> back to main menu\n", TColor::CYAN)
+			  << TColor::colorize("  p <row> <col> <digit>    -> place digit (row A-I, col 1-9, digit 1-9)\n", TColor::CYAN)
+			  << TColor::colorize("  r <row> <col>            -> remove digit\n", TColor::CYAN)
+			  << TColor::colorize("  c                        -> check moves\n", TColor::CYAN)
+			  << TColor::colorize("  u                        -> undo last play\n", TColor::CYAN)
+			  << TColor::colorize("  s [filename]             -> save game (default name if 'filename' is omitted)\n", TColor::CYAN);
 		if (board.is_full()) {
-			std::cout << TColor::colorize("  f                        -> finish game and see the result\n", TColor::YELLOW);
+			std::cout << TColor::colorize("  f                        -> finish game and see the result\n", TColor::BRIGHT_YELLOW);
 		}
 		std::cout << TColor::colorize("\nEnter command > ", TColor::BRIGHT_GREEN);
 	}
