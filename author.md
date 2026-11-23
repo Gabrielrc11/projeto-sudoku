@@ -4,28 +4,17 @@
 
 _Preencha os dados abaixo para identificar a autoria do trabalho._
 
-- Nome:
-- Email:
-- Turma:
+- Nome: Gabriel Henrique Rocha de Carvalho / Leandro...
+- Email: gabrielhenriquerc11@gmail.com / ...
+- Turma: T01
 
 ## Introdução
 
-_Escreva uma breve descrição do projeto._
+Projeto consiste em um jogo de Sudoku via CLI
 
 ## Dificuldades encontradas
 
-_Descreva aqui eventuais dificuldades que você enfrentou ao desenolver o projeto._
-
-Aqui alguns exemplos (não exaustivos) de possíveis dificuldades:
-
-- Sintaxe do C++ da linguagem,
-- Ferramentas utilizadas,
-- Mecanismos de submissão,
-- Dificuldade com os algoritmos,
-- Problemas pessoais,
-- Dificuldade em entender o problema,
-- Dificuldade em saber como começar o projeto,
-- Outra forma não citada acima.
+Gabriel: Dificuldade com a serialização de binário.
 
 ## Pontuação do projeto
 
@@ -53,19 +42,23 @@ _Preencha os itens que você implementou, indicando qual a nota esperada para ca
 
 ## Compiling and Runnig
 
-_Indique aqui como compilar e executar o seu projeto._
+- Rode na raiz do projeto:
+```bash
+cmake -S . -B build
+```
+
+- Compile o executável `sudoku`:
+
+```bash
+cmake --build build
+```
+
+Execute o programa a partir da raiz do projeto:
+
+```bash
+./build/sudoku
+```
 
 ## Utilização de Inteligência Artificial
 
-_Indique aqui se você usou algum tipo de IA, modelo usado e finalidade._
-
-Exemplos de finalidades:
-
-- Tutoria, explicando conceitos,
-- Gerar documentação para o código no formato doxygen,
-- Sugestões de estratégias,
-- Explicação do enunciado do projeto,
-- Explicação sobre erros de compilação,
-- _Fazer o projeto por você_ (😱),
-- Explicações sobre o conteúdo do projeto,
-- Outra forma não citada acima.
+Gabriel: Utilizei o Claude Code explicação de conceitos e sugestões de estratégias.
