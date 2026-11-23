@@ -312,6 +312,8 @@ void SudokuGame::process_events() {
 
     } else if (m_command.type == command_e::FINISH) {
 	if (m_board.is_full()) {
+	    m_msg = m_board.is_solved() ? "Congratulations, you solved the puzzle!"
+	                                : "Sorry, you lost. The digits in red are wrong.";
 	    m_game_state = game_state_e::ENDING;
 	} else {
 	    m_msg = "The board must be completely filled before finishing the match.";
@@ -435,9 +437,7 @@ void SudokuGame::render() const {
       sudoku_view::help_mode();
   } else if (m_game_state == game_state_e::PLAYING || m_game_state == game_state_e::CONFIRMING_OVERWRITE) {
     sudoku_view::print_action(m_board, m_checks_left, m_match_file, m_msg, false);
-  } else if (m_game_state == game_state_e::CHECKING) {
+  } else if (m_game_state == game_state_e::CHECKING || m_game_state == game_state_e::ENDING) {
     sudoku_view::print_action(m_board, m_checks_left, m_match_file, m_msg, true);
-  } else if (m_game_state == game_state_e::ENDING) {
-    sudoku_view::print_finish(m_board, m_board.is_solved());
   }
 }
