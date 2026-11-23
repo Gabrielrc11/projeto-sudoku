@@ -50,7 +50,7 @@ void SudokuGame::setup(const RunningOptions& run_opt) {
 	  exit(1);
       }
 
-      m_game_state = game_state_e::PLAYING;
+      m_game_state = game_state_e::WELCOME;
   } else if (m_puzzles.empty()) {
       sudoku_view::print_error("No puzzle file was provided.");
       exit(1);
@@ -218,7 +218,11 @@ void SudokuGame::process_events() {
     while (!input.empty()) {
       std::getline(std::cin, input);
     }
-    m_game_state = game_state_e::MAIN_MENU;
+    if (!m_match_in_progress) {
+	m_game_state = game_state_e::MAIN_MENU;
+    } else {
+	m_game_state = game_state_e::PLAYING;
+    }
   } else if (m_game_state == game_state_e::MAIN_MENU) {
       m_msg.clear();
       std::string input;
@@ -257,12 +261,14 @@ void SudokuGame::process_events() {
 	if (m_puzzles.empty()) {
 	    m_game_state = game_state_e::QUITTING;
 	} else {
-	    m_game_state = game_state_e::MAIN_MENU; 
+		m_game_state = game_state_e::MAIN_MENU; 
 	}
     } else if (m_command.type == command_e::PLACE) {
 	auto value_prev = m_board.get(m_command.row, m_command.col);
 	bool done = m_board.place(m_command.row, m_command.col, m_command.digit);
 	if (done) {
+	    m_last_row = m_command.row;
+	    m_last_col = m_command.col;
 	    Move last_move(m_command.type, m_command.row, m_command.col, value_prev);
 	    m_history.push_back(last_move);
 	    m_msg = "Place " + std::to_string(m_command.digit) + " at " + cell_name(m_command.row, m_command.col);
@@ -273,6 +279,8 @@ void SudokuGame::process_events() {
 	auto value_prev = m_board.get(m_command.row, m_command.col);
 	bool done = m_board.remove(m_command.row, m_command.col);
 	if (done) {
+	    m_last_row = m_command.row;
+	    m_last_col = m_command.col;
 	    Move last_move(m_command.type, m_command.row, m_command.col, value_prev);
 	    m_history.push_back(last_move);
 	    m_msg = "Remove digit at " + cell_name(m_command.row, m_command.col);
@@ -300,6 +308,8 @@ void SudokuGame::process_events() {
 	    Move restore = m_history.back();
 	    bool done = m_board.undo(restore.row, restore.col, restore.previous_value);
 	    if (done) {
+		m_last_row = restore.row;
+		m_last_col = restore.col;
 		m_msg = "Undo: ";
 		m_msg += (restore.previous_value < 0 ? "removing " : "replacing ");
 		m_msg += "digit at " + cell_name(restore.row, restore.col);
@@ -309,7 +319,6 @@ void SudokuGame::process_events() {
 		m_msg = "Couldn't undo the last move.";
 	    }
 	}
-
     } else if (m_command.type == command_e::FINISH) {
 	if (m_board.is_full()) {
 	    m_msg = m_board.is_solved() ? "Congratulations, you solved the puzzle!"
@@ -430,14 +439,18 @@ void SudokuGame::update() {
 void SudokuGame::render() const {
   sudoku_view::screen_flush();
   if (m_game_state == game_state_e::WELCOME) {
-    sudoku_view::print_welcome();
+    if (m_match_file.empty()) {
+      sudoku_view::print_welcome();
+    } else {
+	sudoku_view::print_resume_welcome(m_match_file);
+    }
   } else if (m_game_state == game_state_e::MAIN_MENU) {
       sudoku_view::print_menu(m_puzzles[m_current], m_msg);
   } else if (m_game_state == game_state_e::HELPING) {
       sudoku_view::help_mode();
   } else if (m_game_state == game_state_e::PLAYING || m_game_state == game_state_e::CONFIRMING_OVERWRITE) {
-    sudoku_view::print_action(m_board, m_checks_left, m_match_file, m_msg, false);
+    sudoku_view::print_action(m_board, m_board.getOriginal(), m_checks_left, m_match_file, m_msg, false, m_last_row, m_last_col);
   } else if (m_game_state == game_state_e::CHECKING || m_game_state == game_state_e::ENDING) {
-    sudoku_view::print_action(m_board, m_checks_left, m_match_file, m_msg, true);
+    sudoku_view::print_action(m_board, m_board.getOriginal(), m_checks_left, m_match_file, m_msg, true, m_last_row, m_last_col);
   }
 }

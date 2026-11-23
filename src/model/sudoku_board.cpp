@@ -1,6 +1,7 @@
 #include "sudoku_board.hpp"
 
 #include <algorithm>
+#include "tcolor.hpp"
 
 SudokuBoard::SudokuBoard() {
   // Empty board.
@@ -87,4 +88,8 @@ bool SudokuBoard::read_binary(std::istream &in) {
 
     return true;
 
+}
+
+std::array<short, 9*9> SudokuBoard::getOriginal() const {
+    return m_original;
 }

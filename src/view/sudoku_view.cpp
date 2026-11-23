@@ -21,17 +21,42 @@ namespace sudoku_view {
       std::cout << TColor::colorize("Press enter to start.\n", TColor::BRIGHT_GREEN);
 
     }
+    
+    void print_resume_welcome(const std::string& match_name) {
+      std::ostringstream oss;
 
-    void print_board(const SudokuBoard& board, int row, int col, bool show_check) {
-      std::cout << TColor::colorize("    1 2 3   4 5 6   7 8 9\n", TColor::MAGENTA)
-		<< "  +-------+-------+-------+\n";
+      oss <<  "==================================================\n"
+		<< "  Welcome to a terminal version of Sudoku, v1.0\n"
+		<< "  Copyright (C) 2020-2026, Selan\n"
+		<< "==================================================\n\n";
+      std::cout << TColor::colorize(oss.str(), TColor::RED);
+      std::cout << TColor::colorize("Press enter to resume match saved in \"" + match_name + "\n", TColor::BRIGHT_GREEN);
+    }
+
+    void print_board(const SudokuBoard& board, const std::array<SudokuBoard::value_type, 9*9>& original, int row, int col, bool show_check) {
+      std::cout << "     ";
+      if (col != -1) {			// Search place for placing V
+	  for (int i = 1; i < 10; ++i) {
+	     if (i == col+1) {
+		 std::cout << TColor::colorize("V", TColor::RED);
+		 break;
+	     }
+	     std::cout << "  ";
+	     if (i % 3 == 0) {
+		 std::cout << "  ";
+	     }
+	  }
+      }
+      std::cout << "\n";
+      std::cout << TColor::colorize("     1 2 3   4 5 6   7 8 9\n", TColor::BRIGHT_MAGENTA)
+		<<                  "   +-------+-------+-------+\n";
 
       for (int i = 0; i < SudokuBoard::max_dim; i++) {
 	if (i > 0 && i % 3 == 0) {
-	  std::cout << "  |-------+-------+-------|\n";
+	  std::cout <<              "   |-------+-------+-------|\n";
 	}
 
-	std::cout << TColor::colorize(std::string(1, static_cast<char>('A' + i)), TColor::MAGENTA) << " ";  // Sum ASCII value of 'A' to the row index to get the next letter.
+	std::cout << (row == i ? TColor::colorize(">", TColor::RED) : " ") << TColor::colorize(std::string(1, static_cast<char>('A' + i)), TColor::BRIGHT_MAGENTA) << " ";  // Sum ASCII value of 'A' to the row index to get the next letter.
 
 	for (int j = 0; j < SudokuBoard::max_dim; j++) {
 	  if (j % 3 == 0) {
@@ -42,9 +67,12 @@ namespace sudoku_view {
 
 	  if (value > 0) {
 	    std::string digit = std::to_string(value);
+	   
 	    if (show_check && !board.is_const(i, j)) {
-	      short color = board.is_correct(i, j) ? TColor::GREEN : TColor::RED;
+	      short color = board.is_correct(i, j) ? TColor::BRIGHT_GREEN : TColor::BRIGHT_RED;
 	      std::cout << TColor::colorize(digit, color) << " ";
+	    } else if (original[i*(SudokuBoard::max_dim) + j] < 0) {
+	      std::cout << TColor::colorize(digit, TColor::BRIGHT_CYAN) << " ";
 	    } else {
 	      std::cout << digit << " ";
 	    }
@@ -54,7 +82,7 @@ namespace sudoku_view {
 	}
 	std::cout << "|\n";
       }
-      std::cout << "  +-------+-------+-------+\n";
+      std::cout << "   +-------+-------+-------+\n";
     }
 
     void print_error(const std::string& error_msg) { std::cerr << error_msg << "\n"; }
@@ -72,20 +100,20 @@ namespace sudoku_view {
     }
 
     void print_menu(const SudokuBoard& board, const std::string& msg) {
-	std::cout << TColor::colorize("|--------[ MAIN SCREEN ]--------|\n\n", TColor::BRIGHT_BLUE);
+	std::cout << TColor::colorize("|--------[ MAIN SCREEN ]--------|\n", TColor::BRIGHT_BLUE);
 
-	print_board(board);
-	std::cout << TColor::colorize("MSG: [ ", TColor::MAGENTA) << TColor::colorize((msg.empty() ? " " : msg), TColor::YELLOW) << TColor::colorize(" ]\n\n", TColor::MAGENTA);
+	print_board(board, board.getOriginal());
+	std::cout << TColor::colorize("MSG: [ ", TColor::BRIGHT_MAGENTA) << TColor::colorize((msg.empty() ? " " : msg), TColor::YELLOW) << TColor::colorize(" ]\n\n", TColor::BRIGHT_MAGENTA);
 
 	// Need to add 6-Save Game option if actual game not saved
 	std::cout << TColor::colorize("1-Play ", TColor::GREEN) << 
-	    TColor::colorize("|", TColor::MAGENTA) << 
+	    TColor::colorize("|", TColor::BRIGHT_MAGENTA) << 
 	    TColor::colorize(" 2-New Game ", TColor::GREEN) <<
-	    TColor::colorize("|", TColor::MAGENTA) << 
+	    TColor::colorize("|", TColor::BRIGHT_MAGENTA) << 
 	    TColor::colorize(" 3-Load Saved Game ", TColor::GREEN) << 
-	    TColor::colorize("|", TColor::MAGENTA) << 
+	    TColor::colorize("|", TColor::BRIGHT_MAGENTA) << 
 	    TColor::colorize(" 4-Quit ", TColor::GREEN) <<
-	    TColor::colorize("|", TColor::MAGENTA) << 
+	    TColor::colorize("|", TColor::BRIGHT_MAGENTA) << 
 	    TColor::colorize(" 5-Help ", TColor::GREEN);
     
 	std::cout << "\nSelect option [1,5] > ";
@@ -109,9 +137,9 @@ namespace sudoku_view {
 	}
 
 	void print_info_line(const std::string& label, const std::string& value) {
-		std::cout << TColor::colorize(label + ": [ ", TColor::MAGENTA)
-			  << TColor::colorize((value.empty() ? " " : value), TColor::YELLOW)
-			  << TColor::colorize(" ]\n", TColor::MAGENTA);
+		std::cout << TColor::colorize(label + ": [ ", TColor::BRIGHT_MAGENTA)
+			  << TColor::colorize((value.empty() ? " " : value), TColor::BRIGHT_YELLOW)
+			  << TColor::colorize(" ]\n", TColor::BRIGHT_MAGENTA);
 	}
 
 	std::string format_digits(const std::vector<SudokuBoard::value_type>& digits) {
@@ -125,10 +153,10 @@ namespace sudoku_view {
 		return text;
 	}
 
-	void print_action(const SudokuBoard& board, short checks_left, const std::string& match_file, const std::string& msg, bool show_check) {
-		std::cout << TColor::colorize("|--------[ ACTION MODE ]--------|\n\n", TColor::BRIGHT_BLUE);
+	void print_action(const SudokuBoard& board, const std::array<SudokuBoard::value_type, 9*9>& original, short checks_left, const std::string& match_file, const std::string& msg, bool show_check, int row, int col) {
+		std::cout << TColor::colorize("|--------[ ACTION MODE ]--------|\n", TColor::BRIGHT_BLUE);
 
-		print_board(board, -1, -1, show_check);
+		print_board(board, original, row, col, show_check);
 		print_info_line("Checks left", std::to_string(checks_left));
 		print_info_line("Digits left", format_digits(board.digits_left()));
 		print_info_line("Match", match_file);

@@ -6,6 +6,7 @@
  */
 
 /// This class stores values for a 9x9 Sudoku board.
+#include <algorithm>
 #include <cstdlib>
 #include <vector>
 #include <fstream>
@@ -80,6 +81,7 @@ public:
 
   bool read_binary(std::istream& in);
 
+  std::array<value_type, max_dim*max_dim> getOriginal() const;
 
 };
 

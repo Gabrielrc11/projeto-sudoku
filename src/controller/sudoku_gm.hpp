@@ -57,7 +57,7 @@ private:
   std::string m_msg;		//!< Text shown in the MSG field.
   short m_checks_left = 3;	//!< Number of checks the player can still use.
   short m_max_checks = 3;	//!< Maximum number of checks per game.
-  std::string m_match_file = "untitled.skm";	//!< File where the current match is saved.
+  std::string m_match_file;	//!< File where the current match is saved.
   bool m_has_save_file = false;	//!< True once the player has saved the match to a file.
   std::string m_pending_file;	//!< File waiting for overwrite confirmation.
   bool m_match_in_progress = false;	//!< True while there is a match that can be resumed.
@@ -66,6 +66,8 @@ private:
 
   std::vector<Move> m_history;
 
+  int m_last_row = -1;
+  int m_last_col = -1;
 
   bool save_match(const std::string& path);
   bool load_match(const std::string& path);
