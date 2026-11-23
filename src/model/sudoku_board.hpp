@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <vector>
 #include <fstream>
+#include <ostream>
 #include <array>
 class SudokuBoard {
 public:
@@ -67,7 +68,9 @@ public:
   bool remove(int row, int col);
 
   std::vector<value_type> digits_left() const;
-  
+
+  void write_binary(std::ostream& out) const;
+
 };
 
 #endif

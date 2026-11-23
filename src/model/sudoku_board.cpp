@@ -48,3 +48,8 @@ bool SudokuBoard::remove (int row, int col) {
     m_board[row*max_dim + col] = m_original[row*max_dim + col];
     return true;
 }
+
+void SudokuBoard::write_binary(std::ostream& out) const {
+    out.write(reinterpret_cast<const char*>(m_original.data()), sizeof(value_type) * m_original.size());
+    out.write(reinterpret_cast<const char*>(m_board.data()), sizeof(value_type) * m_board.size());
+}
