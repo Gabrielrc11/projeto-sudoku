@@ -230,10 +230,16 @@ void SudokuGame::update() {
   } else if (m_game_state == game_state_e::MAIN_MENU) {
       if (m_choice == 1) {
 	      m_game_state = game_state_e::PLAYING;
-	      m_board = m_puzzles[m_current];
-	      m_history.clear();
-	      m_has_save_file = false;
-	      m_match_file = "untitled_001.skm";
+	      bool is_new_match = !m_match_in_progress || m_match_puzzle != m_current;
+	      if (is_new_match) {
+          m_board = m_puzzles[m_current];
+          m_history.clear();
+          m_checks_left = m_max_checks;
+          m_has_save_file = false;
+          m_match_file = "untitled_001.skm";
+          m_match_in_progress = true;
+          m_match_puzzle = m_current;
+	      }
       } else if (m_choice == 2) {
 	  if (m_current+1 == m_puzzles.size()) {
 	      m_current = 0;

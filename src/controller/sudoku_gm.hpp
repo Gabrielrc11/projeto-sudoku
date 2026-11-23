@@ -60,6 +60,8 @@ private:
   std::string m_match_file = "untitled.skm";	//!< File where the current match is saved.
   bool m_has_save_file = false;	//!< True once the player has saved the match to a file.
   std::string m_pending_file;	//!< File waiting for overwrite confirmation.
+  bool m_match_in_progress = false;	//!< True while there is a match that can be resumed.
+  std::size_t m_match_puzzle = 0;	//!< Index of the puzzle used by the match in progress.
   Command m_command;		//!< Last command typed in the action screen.
 
   std::vector<Move> m_history;
