@@ -6,6 +6,12 @@
 - Email: gabrielhenriquerc11@gmail.com / leanttonny@gmail.com
 - Turma: DIM0176 - PROGRAMAÇÃO I - T01 (2026.2)
 
+## Troca de duplas
+Os dois discentes presentes na dupla atual deste projeto estavam em duplas diferentes no projeto da unidade 2.
+### Duplas anteriores
+- **Gabriel Henrique** e Loren Montilla
+- **Leandro Antony** e Maria Alice
+
 ## Introdução
 
 Este projeto consiste no desenvolvimento do jogo Sudoku em C++, executado e podendo ser jogado inteiramente no terminal. O jogo permite iniciar partidas, realizar e desfazer jogadas, verificar respostas e salvar a sua partida atual para continuar jogando posteriormente. Sua estrutura modular separa as responsabilidades do tabuleiro, controle do jogo, interpretação dos comandos e também exibição da interface.
