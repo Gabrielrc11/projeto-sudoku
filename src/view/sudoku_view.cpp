@@ -33,7 +33,7 @@ namespace sudoku_view {
       std::cout << TColor::colorize("Press enter to resume match saved in \"" + match_name + "\n", TColor::BRIGHT_GREEN);
     }
 
-    void print_board(const SudokuBoard& board, const std::array<SudokuBoard::value_type, 9*9>& original, int row, int col, bool show_check) {
+    void print_board(const SudokuBoard& board, const std::array<SudokuBoard::value_type, 9*9>& original, int row, int col, bool show_check, bool show_invalid) {
       std::cout << "     ";
       if (col != -1) {			// Search place for placing V
 	  for (int i = 1; i < 10; ++i) {
@@ -68,7 +68,9 @@ namespace sudoku_view {
 	  if (value > 0) {
 	    std::string digit = std::to_string(value);
 	   
-	    if (show_check && !board.is_const(i, j)) {
+	    if (show_invalid && i == row && j == col) {
+	      std::cout << TColor::colorize(digit, TColor::BRIGHT_RED) << " ";
+	    } else if (show_check && !board.is_const(i, j)) {
 	      short color = board.is_correct(i, j) ? TColor::BRIGHT_GREEN : TColor::BRIGHT_RED;
 	      std::cout << TColor::colorize(digit, color) << " ";
 	    } else if (original[i*(SudokuBoard::max_dim) + j] < 0) {
@@ -154,16 +156,16 @@ namespace sudoku_view {
 		return text;
 	}
 
-	void print_action(const SudokuBoard& board, const std::array<SudokuBoard::value_type, 9*9>& original, short checks_left, const std::string& match_file, const std::string& msg, bool show_check, int row, int col) {
+	void print_action(const SudokuBoard& board, const std::array<SudokuBoard::value_type, 9*9>& original, short checks_left, const std::string& match_file, const std::string& msg, bool show_check, int row, int col, bool show_invalid) {
 		std::cout << TColor::colorize("|--------[ ACTION MODE ]--------|\n", TColor::BRIGHT_BLUE);
 
-		print_board(board, original, row, col, show_check);
+		print_board(board, original, row, col, show_check, show_invalid);
 		print_info_line("Checks left", std::to_string(checks_left));
 		print_info_line("Digits left", format_digits(board.digits_left()));
 		print_info_line("Match", match_file);
 		print_info_line("MSG", msg);
 
-		if (show_check) {
+		if (show_check || show_invalid) {
 			std::cout << TColor::colorize("Press enter to continue.\n", TColor::BRIGHT_GREEN);
 			return;
 		}

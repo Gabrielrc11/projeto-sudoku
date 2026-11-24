@@ -266,13 +266,19 @@ void SudokuGame::process_events() {
 	}
     } else if (m_command.type == command_e::PLACE) {
 	auto value_prev = m_board.get(m_command.row, m_command.col);
+	bool valid_play = m_board.is_valid_play(m_command.row, m_command.col, m_command.digit);
 	bool done = m_board.place(m_command.row, m_command.col, m_command.digit);
 	if (done) {
 	    m_last_row = m_command.row;
 	    m_last_col = m_command.col;
 	    Move last_move(m_command.type, m_command.row, m_command.col, value_prev);
 	    m_history.push_back(last_move);
-	    m_msg = "Place " + std::to_string(m_command.digit) + " at " + cell_name(m_command.row, m_command.col);
+	    if (valid_play) {
+		m_msg = "Place " + std::to_string(m_command.digit) + " at " + cell_name(m_command.row, m_command.col);
+	    } else {
+		m_msg = "Warning: this digit breaks the Sudoku rules: ";
+		m_game_state = game_state_e::INVALID_PLAY;
+	    }
 	} else {
 	    m_msg = "Can't place " + std::to_string(m_command.digit) + " at " + cell_name(m_command.row, m_command.col) + "(Const Cell)";
 	}
@@ -365,7 +371,7 @@ void SudokuGame::process_events() {
     }
     m_pending_file.clear();
     m_game_state = game_state_e::PLAYING;
-  } else if (m_game_state == game_state_e::CHECKING) {
+  } else if (m_game_state == game_state_e::CHECKING || m_game_state == game_state_e::INVALID_PLAY) {
     std::string input = "not_enter";
     while (!input.empty()) {
       std::getline(std::cin, input);
@@ -453,5 +459,7 @@ void SudokuGame::render() const {
     sudoku_view::print_action(m_board, m_board.getOriginal(), m_checks_left, m_match_file, m_msg, false, m_last_row, m_last_col);
   } else if (m_game_state == game_state_e::CHECKING || m_game_state == game_state_e::ENDING) {
     sudoku_view::print_action(m_board, m_board.getOriginal(), m_checks_left, m_match_file, m_msg, true, m_last_row, m_last_col);
+  } else if (m_game_state == game_state_e::INVALID_PLAY) {
+    sudoku_view::print_action(m_board, m_board.getOriginal(), m_checks_left, m_match_file, m_msg, false, m_last_row, m_last_col, true);
   }
 }

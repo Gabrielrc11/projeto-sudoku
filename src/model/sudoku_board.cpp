@@ -47,6 +47,26 @@ bool SudokuBoard::place (int row, int col, int value) {
     return true;
 }
 
+bool SudokuBoard::is_valid_play(int row, int col, value_type digit) const {
+    for (int i = 0; i < max_dim; ++i) {
+        for (int j = 0; j < max_dim; ++j) {
+            bool is_target_cell = (i == row && j == col);
+            if (is_target_cell || get(i, j) != digit) {
+                continue;
+            }
+
+            bool same_row = (i == row);
+            bool same_col = (j == col);
+            bool same_region = (i / 3 == row / 3) && (j / 3 == col / 3);
+
+            if (same_row || same_col || same_region) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 bool SudokuBoard::undo (int row, int col, int value_prev) {
     if (row < 0 || row > 8 || col < 0 || col > 8) {
 	return false;

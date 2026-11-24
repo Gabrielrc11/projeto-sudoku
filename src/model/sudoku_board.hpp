@@ -64,7 +64,9 @@ public:
   }
 
   bool place(int row, int col, int value);
-  
+
+  bool is_valid_play(int row, int col, value_type digit) const;
+
   bool undo(int row, int col, int value);
 
   bool remove(int row, int col);

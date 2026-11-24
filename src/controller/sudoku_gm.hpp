@@ -28,6 +28,7 @@ private:
     QUITTING,
     PLAYING,
     CHECKING,
+    INVALID_PLAY,
     CONFIRMING_OVERWRITE,
     // TODO: add/modify your own game states here.
   };
