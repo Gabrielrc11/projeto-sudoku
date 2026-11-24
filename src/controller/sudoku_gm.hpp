@@ -30,6 +30,8 @@ private:
     CHECKING,
     INVALID_PLAY,
     CONFIRMING_OVERWRITE,
+    CONFIRMING_QUIT,
+    CONFIRMING_SKIP,
     // TODO: add/modify your own game states here.
   };
 

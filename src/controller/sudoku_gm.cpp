@@ -399,6 +399,32 @@ void SudokuGame::process_events() {
       std::getline(std::cin, input);
     }
     m_game_state = game_state_e::MAIN_MENU;
+  } else if (m_game_state == game_state_e::CONFIRMING_QUIT) {
+    std::string input;
+    std::getline(std::cin, input);
+
+    if (input == "y" || input == "Y") {
+      m_game_state = game_state_e::QUITTING;
+    } else {
+      m_msg = "Quit canceled.";
+      m_game_state = game_state_e::MAIN_MENU;
+    }
+  } else if (m_game_state == game_state_e::CONFIRMING_SKIP) {
+      std::string input;
+      std::getline(std::cin, input);
+
+      if (input == "y" || input == "Y") {
+        m_history.clear();
+        m_msg.clear();
+        if (m_current+1 == m_puzzles.size()) {
+            m_current = 0;
+        } else {
+            m_current++;
+        }
+      } else {
+        m_msg = "Skip canceled.";
+      }
+    m_game_state = game_state_e::MAIN_MENU;
   }
 }
 
@@ -420,11 +446,16 @@ void SudokuGame::update() {
           m_match_puzzle = m_current;
 	      }
       } else if (m_choice == 2) {
-	  if (m_current+1 == m_puzzles.size()) {
-	      m_current = 0;
-	  } else {
-	      m_current++;
-	  }
+        if (m_history.empty()) {
+            if (m_current+1 == m_puzzles.size()) {
+                m_current = 0;
+            } else {
+                m_current++;
+            }
+        } else {
+            m_msg = "Are you sure you want to discard this match?";
+            m_game_state = game_state_e::CONFIRMING_SKIP;
+        }
       } else if (m_choice == 3) {
 	  if (load_match(m_pending_file)) {
 	      m_game_state = game_state_e::PLAYING;
@@ -435,7 +466,12 @@ void SudokuGame::update() {
 
 	  m_pending_file.clear();
       } else if (m_choice == 4) {
-	  m_game_state = game_state_e::QUITTING;
+	  if (!m_history.empty()) {
+	      m_msg = "There is a match in progress. Do you really want to quit? [y/n]";
+	      m_game_state = game_state_e::CONFIRMING_QUIT;
+	  } else {
+	      m_game_state = game_state_e::QUITTING;
+	  }
       } else if (m_choice == 5) {
 	  m_game_state = game_state_e::HELPING;
       }
@@ -453,6 +489,8 @@ void SudokuGame::render() const {
     }
   } else if (m_game_state == game_state_e::MAIN_MENU) {
       sudoku_view::print_menu(m_puzzles[m_current], m_msg);
+  } else if (m_game_state == game_state_e::CONFIRMING_QUIT || m_game_state == game_state_e::CONFIRMING_SKIP) {
+      sudoku_view::print_confirmation(m_puzzles[m_current], m_msg);
   } else if (m_game_state == game_state_e::HELPING) {
       sudoku_view::help_mode();
   } else if (m_game_state == game_state_e::PLAYING || m_game_state == game_state_e::CONFIRMING_OVERWRITE) {

@@ -123,6 +123,15 @@ namespace sudoku_view {
 
     }
 
+    void print_confirmation(const SudokuBoard& board, const std::string& question) {
+	    std::cout << TColor::colorize("|--------[ MAIN SCREEN ]--------|\n", TColor::BRIGHT_BLUE);
+
+	    print_board(board, board.getOriginal());
+	    std::cout << TColor::colorize("MSG: [ ", TColor::BRIGHT_MAGENTA) << TColor::colorize(question, TColor::BRIGHT_RED) << TColor::colorize(" ]\n\n", TColor::BRIGHT_MAGENTA);
+
+	    std::cout << "Your choice [y/n] > ";
+    }
+
 	void help_mode() {
 		std::cout << TColor::colorize("|--------[ HELP MODE ]--------|\n\n", TColor::BRIGHT_BLUE); 
 		std::ostringstream oss;
