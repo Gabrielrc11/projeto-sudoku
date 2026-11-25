@@ -85,6 +85,10 @@ public:
 
   std::array<value_type, max_dim*max_dim> getOriginal() const;
 
+  bool operator==(const SudokuBoard& lhs) const {
+      return m_original == lhs.m_original && m_board == lhs.m_board;
+  }
+
 };
 
 #endif

@@ -31,6 +31,7 @@ private:
     INVALID_PLAY,
     CONFIRMING_OVERWRITE,
     CONFIRMING_QUIT,
+    CONFIRMING_BACK,
     CONFIRMING_SKIP,
     // TODO: add/modify your own game states here.
   };
@@ -47,27 +48,49 @@ private:
 	  col = _col;
 	  previous_value = value_prev;
       }
+
+      bool operator==(const Move& lhs) const {
+	  return type == lhs.type && 
+	      row == lhs.row && 
+	      col == lhs.col && 
+	      previous_value == lhs.previous_value;
+      }
+  };
+
+  struct MatchState {
+      SudokuBoard board;
+      std::vector<Move> history;
+
+      short max_checks = 3;
+      short checks_left = 3;
+  };
+
+  struct Match {
+      SudokuBoard board;
+      std::vector<Move> history;
+
+      short max_checks = 3;
+      short checks_left = 3;
+
+      MatchState saved_state;
+      
+      std::string save_file;
+      bool has_save_file = false;
   };
 
   //=== Data members
 
   game_state_e m_game_state;           //!< Current game state.
-  std::vector<SudokuBoard> m_puzzles;  //!< List of valid puzzles to be offered to player.
-  SudokuBoard m_board;
+  std::vector<Match> m_matches;  //!< List of valid puzzles to be offered to player.
 
   std::size_t m_current = 0;	//!< Index of the actual puzzle in the main menu.
   int m_choice = 0;		//!< Option typed by the user (0 = none).
   std::string m_msg;		//!< Text shown in the MSG field.
-  short m_checks_left = 3;	//!< Number of checks the player can still use.
-  short m_max_checks = 3;	//!< Maximum number of checks per game.
-  std::string m_match_file;	//!< File where the current match is saved.
-  bool m_has_save_file = false;	//!< True once the player has saved the match to a file.
   std::string m_pending_file;	//!< File waiting for overwrite confirmation.
   bool m_match_in_progress = false;	//!< True while there is a match that can be resumed.
   std::size_t m_match_puzzle = 0;	//!< Index of the puzzle used by the match in progress.
   Command m_command;		//!< Last command typed in the action screen.
 
-  std::vector<Move> m_history;
 
   int m_last_row = -1;
   int m_last_col = -1;
@@ -87,5 +110,7 @@ public:
   void render() const;
   void setup(const RunningOptions&);
   bool game_over() const;
+  bool has_unsaved_changes() const;
+  bool has_any_unsaved_changes() const;
 };  // SudokuGame class.
 #endif
