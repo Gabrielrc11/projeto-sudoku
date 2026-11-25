@@ -1,3 +1,8 @@
+/**
+ * @file command_parser.cpp
+ * @brief Implementation of the action screen command parser.
+ */
+
 #include "command_parser.hpp"
 
 #include <cctype>
@@ -6,6 +11,12 @@
 
 namespace {
 
+/**
+ * @brief Converts a row letter to its index.
+ * @param token Text to convert.
+ * @param row Receives the row index in [0,8].
+ * @return false if the token is not a valid row.
+ */
 bool parse_row(const std::string& token, int& row) {
   if (token.size() != 1) {
     return false;
@@ -18,7 +29,12 @@ bool parse_row(const std::string& token, int& row) {
   return true;
 }
 
-/// Converts a single digit token (1-9) to its integer value.
+/**
+ * @brief Converts a digit token to its integer value.
+ * @param token Text to convert.
+ * @param number Receives the value in [1,9].
+ * @return false if the token is not a digit from 1 to 9.
+ */
 bool parse_one_to_nine(const std::string& token, int& number) {
   if (token.size() != 1 || token[0] < '1' || token[0] > '9') {
     return false;
