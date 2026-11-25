@@ -142,5 +142,5 @@ Execute o programa a partir da raiz do projeto:
 
 ## Utilização de Inteligência Artificial
 
-Gabriel: Utilizei o Claude Code explicação de conceitos e sugestões de estratégias.
+Gabriel: Utilizei o Claude Code explicação de conceitos, sugestões de estratégias e auxilio nos comentarios doxygen.
 Leandro: Foi utilizado ferramentas de IA para consulta e direcionamento de pesquisas para que se pudesse implementar algumas das funcionalidades necessitadas, principalmente relacionadas à serialização.

@@ -1,3 +1,8 @@
+/**
+ * @file sudoku_view.cpp
+ * @brief Implementation of the game screens.
+ */
+
 #include "sudoku_view.hpp"
 #include "../model/sudoku_board.hpp"
 #include "tcolor.hpp"
@@ -148,12 +153,22 @@ namespace sudoku_view {
 		std::cout << TColor::colorize(oss.str(), TColor::BRIGHT_GREEN);
 	}
 
+	/**
+	 * @brief Prints a line in the form `label: [ value ]`.
+	 * @param label Name of the field.
+	 * @param value Value of the field (a blank is shown when empty).
+	 */
 	void print_info_line(const std::string& label, const std::string& value) {
 		std::cout << TColor::colorize(label + ": [ ", TColor::BRIGHT_MAGENTA)
 			  << TColor::colorize((value.empty() ? " " : value), TColor::BRIGHT_YELLOW)
 			  << TColor::colorize(" ]\n", TColor::BRIGHT_MAGENTA);
 	}
 
+	/**
+	 * @brief Joins a list of digits separated by spaces.
+	 * @param digits Digits to join.
+	 * @return The digits as text, e.g. "1 4 7".
+	 */
 	std::string format_digits(const std::vector<SudokuBoard::value_type>& digits) {
 		std::string text;
 		for (auto digit : digits) {

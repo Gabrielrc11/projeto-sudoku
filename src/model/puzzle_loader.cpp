@@ -1,3 +1,8 @@
+/**
+ * @file puzzle_loader.cpp
+ * @brief Implementation of the puzzle loader.
+ */
+
 #include "puzzle_loader.hpp"
 
 #include <cstdlib>
@@ -11,6 +16,13 @@
 
 namespace {
 
+/**
+ * @brief Reads every puzzle stored in a binary .skp file.
+ *
+ * @param file_path Path of the .skp file.
+ * @return The puzzles read, in file order.
+ * @throw std::runtime_error If the file can't be opened or its content is invalid.
+ */
 std::vector<SudokuBoard> read_skp(const std::string& file_path) {
     std::ifstream file(file_path, std::ios::binary);
 

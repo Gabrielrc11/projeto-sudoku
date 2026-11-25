@@ -36,6 +36,12 @@
 #include "controller/module_cli.hpp"  // contains parse_cli_arguments(...).
 #include "controller/sudoku_gm.hpp"   // contains SudokuGame class definition.
 
+/**
+ * @brief The game loop.
+ * @param argc Number of arguments.
+ * @param argv Argument list.
+ * @return EXIT_SUCCESS when the player quits.
+ */
 int main(int argc, char** argv) {
   RunningOptions runop = parse_cli_arguments(argc, argv);
 
