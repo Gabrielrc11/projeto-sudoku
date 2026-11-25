@@ -1,3 +1,8 @@
+/**
+ * @file command_parser.hpp
+ * @brief Parser of the commands typed in the action screen.
+ */
+
 #ifndef COMMAND_PARSER_HPP
 #define COMMAND_PARSER_HPP
 

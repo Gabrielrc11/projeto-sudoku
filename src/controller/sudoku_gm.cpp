@@ -1,3 +1,8 @@
+/**
+ * @file sudoku_gm.cpp
+ * @brief Implementation of the Sudoku game manager.
+ */
+
 #include "sudoku_gm.hpp"
 
 #include <cmath>

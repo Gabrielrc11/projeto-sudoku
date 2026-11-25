@@ -1,3 +1,8 @@
+/**
+ * @file sudoku_board.hpp
+ * @brief Sudoku board (Model).
+ */
+
 #ifndef SUDOKU_BOARD_H
 #define SUDOKU_BOARD_H
 
@@ -122,6 +127,10 @@ public:
 
   /**
    * @brief Restores the value a cell had before a move.
+   * @param row Row index in [0,8].
+   * @param col Column index in [0,8].
+   * @param value Value the cell had before the move.
+   * @return false if the position is invalid.
    */
   bool undo(int row, int col, int value);
 
@@ -151,6 +160,14 @@ public:
    */
   void write_binary(std::ostream& out) const;
 
+  /**
+   * @brief Reads the original and the current values in binary form.
+   *
+   * The board is only changed if both arrays are read successfully.
+   *
+   * @param in Input stream.
+   * @return false if the stream ended or failed before both arrays were read.
+   */
   bool read_binary(std::istream& in);
 
   /// Returns the original puzzle values.

@@ -1,3 +1,8 @@
+/**
+ * @file module_cli.cpp
+ * @brief Implementation of the command line options parser.
+ */
+
 #include <filesystem>
 #include "sudoku_gm.hpp"
 

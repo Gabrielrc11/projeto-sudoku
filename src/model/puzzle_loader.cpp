@@ -1,3 +1,8 @@
+/**
+ * @file puzzle_loader.cpp
+ * @brief Implementation of the puzzle loader.
+ */
+
 #include "puzzle_loader.hpp"
 
 #include <cstdlib>

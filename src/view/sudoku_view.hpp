@@ -1,3 +1,8 @@
+/**
+ * @file sudoku_view.hpp
+ * @brief Functions that draw the game screens in the terminal (View).
+ */
+
 #ifndef SUDOKU_VIEW_HPP
 #define SUDOKU_VIEW_HPP
 
@@ -8,6 +13,7 @@
 #include "../lib/tcolor.hpp"
 #include "../model/sudoku_board.hpp"
 
+/// Functions that print the game screens (View of the MVC architecture).
 namespace sudoku_view {
 
     /// Clear the terminal.

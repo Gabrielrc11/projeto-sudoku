@@ -1,3 +1,8 @@
+/**
+ * @file puzzle_loader.hpp
+ * @brief Loading of Sudoku puzzles from files.
+ */
+
 #ifndef PUZZLE_LOADER_HPP
 #define PUZZLE_LOADER_HPP
 

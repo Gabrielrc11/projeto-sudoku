@@ -158,8 +158,10 @@ public:
    * @brief Prepares the game: loads the puzzles and, if given, the saved match.
    *
    * Ends the program if the files can't be loaded or no puzzle is available.
+   *
+   * @param run_opt Options read from the command line.
    */
-  void setup(const RunningOptions&);
+  void setup(const RunningOptions& run_opt);
 
   /// Returns true when the player chose to quit.
   bool game_over() const;
