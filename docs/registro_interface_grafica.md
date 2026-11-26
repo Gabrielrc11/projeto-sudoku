@@ -62,3 +62,71 @@ Legenda:
 - (nada até aqui)
 
 ---
+
+## Prompt 3: Escolha da raylib
+
+**Data:** 2026-11-26
+
+🧑 **Prompt:**
+> Vamos fazer com raylib mesmo
+
+🤖 **Resposta da IA:**
+- A IA verificou que a raylib **não está instalada** no sistema e que o CMake é a versão 4.5.1.
+- Para a dependência, propôs baixar a raylib pelo CMake (`FetchContent`). A alternativa é instalar pelo sistema com `pacman -S raylib`.
+- A IA notou que `save_match`/`load_match` são membros **privados** de `SudokuGame` e que a lógica de jogada, undo e check está misturada com a leitura do `std::cin`.
+- Plano detalhado proposto:
+  - Estrutura de arquivos em `src/gui/` (`gui_main.cpp`, `gui_game.hpp/.cpp` e `gui_view.hpp/.cpp`).
+  - Um novo alvo `sudoku_gui` no CMake.
+  - Implementação em etapas: janela e grade → seleção e entrada de dígitos → validação, check e undo → menu → vitória → salvar e carregar.
+- Pendências que a IA perguntou ao grupo: o escopo (incluir ou não salvar e carregar), como reaproveitar a lógica de salvar e carregar, e quem escreve o código.
+
+📝 **Alterações pela IA:**
+- Nenhuma no código; só foi atualizado este registro.
+
+✋ **Feito à mão:**
+- (nada até aqui)
+
+---
+
+## Prompt 4: Decisões e primeira implementação
+
+**Data:** 2026-11-26
+
+🧑 **Prompt:**
+> 1) FetchContent
+> 2) a
+> 3) Você implementa e eu reviso
+
+Decisões tomadas pelo grupo:
+1. A raylib é baixada pelo CMake com `FetchContent`.
+2. Salvar e carregar partidas **ficam de fora** da GUI.
+3. A IA implementa e o grupo revisa.
+
+🤖 **Resposta da IA:**
+- A IA implementou as etapas 1 a 5 do plano: janela e grade, seleção e entrada, regras, menu e vitória.
+- Ela compilou o projeto num diretório temporário para conferir que não havia erros nem warnings. O programa **não foi executado**; o teste é manual, feito pelo grupo.
+- Como a GUI está organizada:
+  - `GuiGame` segue o mesmo game loop da versão de terminal: `process_events()` → `update()` → `render()`.
+  - O desenho fica separado da lógica, em `gui_view`.
+  - As posições dos botões vêm de funções de layout (`button_rect`, `digit_button_rect`, `cell_at`), que são usadas tanto para desenhar quanto para detectar cliques.
+  - O modelo (`SudokuBoard` e `read_puzzles`) é reaproveitado **sem nenhuma alteração**.
+- Funcionalidades:
+  - **Menu:** prévia do puzzle, navegação com ◀ ▶ ou com as setas, `Enter`/Play para jogar e Quit para sair.
+  - **Jogo:** clique ou setas para selecionar a célula, `1` a `9` (teclado ou botões) para colocar um dígito, `Del`/`Backspace`/Erase para apagar e `Ctrl+Z`/Undo para desfazer.
+  - **Destaques:** linha, coluna e bloco da célula selecionada; células com o mesmo dígito da selecionada; dígitos originais em preto e os do jogador em azul.
+  - **Regras:** dígito que viola as regras aparece em **vermelho**, com aviso.
+  - **Check:** pinta os dígitos do jogador de verde (certo) ou vermelho (errado) até a próxima jogada e gasta um check. O botão fica cinza quando os checks acabam.
+  - **Painel:** os botões de dígitos já completos (que aparecem 9 vezes) ficam cinza (`digits_left`).
+  - **Vitória:** quando `is_solved()` é verdadeiro, aparece uma tela de parabéns sobre o tabuleiro resolvido.
+  - **Uso:** `./build/sudoku_gui [arquivo_puzzles] [max_checks]`, rodando a partir da raiz do projeto. O arquivo padrão é `data/puzzles.txt` e o padrão de checks é 3.
+
+📝 **Alterações pela IA:**
+- **Criado** `src/gui/gui_main.cpp`: ponto de entrada, leitura dos argumentos e laço principal da raylib.
+- **Criado** `src/gui/gui_game.hpp` e `src/gui/gui_game.cpp`: classe `GuiGame` (telas, estado da partida, histórico para o undo, checks e tratamento de mouse e teclado).
+- **Criado** `src/gui/gui_view.hpp` e `src/gui/gui_view.cpp`: layout, cores e funções de desenho (tabuleiro, menu, tela de jogo e vitória).
+- **Modificado** `src/CMakeLists.txt`: adicionados o `FetchContent` da raylib 5.5 e o alvo `sudoku_gui`. O alvo `sudoku`, do terminal, não mudou.
+
+✋ **Feito à mão:**
+- (a preencher pelo grupo após a revisão e os testes)
+
+---
