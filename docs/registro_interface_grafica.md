@@ -127,6 +127,68 @@ Decisões tomadas pelo grupo:
 - **Modificado** `src/CMakeLists.txt`: adicionados o `FetchContent` da raylib 5.5 e o alvo `sudoku_gui`. O alvo `sudoku`, do terminal, não mudou.
 
 ✋ **Feito à mão:**
+- O grupo criou a branch `interface` (a partir da `main`, já com o merge da `doxygen`) e fez o commit `gui` com os arquivos acima.
+
+---
+
+## Prompt 5: Adicionar salvar e carregar na GUI
+
+**Data:** 2026-11-26
+
+🧑 **Prompt:**
+> Está bom, mas está faltando a opção de salvar e carregar via GUI
+
+🤖 **Resposta da IA:**
+- A IA leu `save_match`/`load_match` em `src/controller/sudoku_gm.cpp` para manter **o mesmo formato `.skm`**. O formato tem o tabuleiro, `max_checks`, `checks_left`, o número de jogadas e, para cada jogada, `tipo`, `linha`, `coluna` e `valor_anterior`.
+- Ela observou que o `Move` da GUI não guarda o tipo da jogada (PLACE/REMOVE), que é necessário para o arquivo ser compatível com a versão de terminal.
+- Proposta de interface:
+  - **Save** (botão na tela de jogo): abre uma caixa de texto com o nome do arquivo. O padrão é o arquivo atual ou `untitled_NNN.skm`. Se o arquivo já existir, pede confirmação para sobrescrever.
+  - **Load** (botão no menu): mostra a lista de arquivos `.skm` da pasta atual para escolher com um clique, além de um campo para digitar outro caminho.
+  - Confirmação ao sair da partida ou fechar o jogo com alterações não salvas.
+- A IA perguntou ao grupo como reaproveitar a leitura e a escrita do `.skm`: **(b)** duplicar o código na GUI ou **(c)** extrair um módulo compartilhado (`model/match_io`), o que mexe na versão de terminal.
+
+📝 **Alterações pela IA:**
+- Nenhuma no código; só foi atualizado este registro.
+
+✋ **Feito à mão:**
+- (nada até aqui)
+
+---
+
+## Prompt 6: Implementar salvar e carregar (opção c)
+
+**Data:** 2026-11-26
+
+🧑 **Prompt:**
+> C
+
+Decisão do grupo: **extrair** a leitura e a escrita do `.skm` para um módulo compartilhado entre o terminal e a GUI.
+
+🤖 **Resposta da IA:**
+- A IA criou o módulo `model/match_io` com `write_match_file`, `read_match_file` e `next_untitled_match_name`.
+  - O código veio de `SudokuGame::save_match`/`load_match`, com **o mesmo formato e as mesmas validações**.
+  - Na validação, a comparação `row < 0` com `uint8_t` foi removida, porque nunca era verdadeira. O comportamento não muda.
+- A versão de terminal (`sudoku_gm.cpp`) passou a usar o módulo.
+  - `save_match` e `load_match` agora só convertem entre o `Move` do terminal e o `MatchMove` do módulo, e continuam atualizando `saved_state`, `save_file` e `has_save_file` como antes.
+  - `next_untitled_name()` agora só chama `next_untitled_match_name()`.
+- Na GUI, a partida passou a ser guardada num `MatchData` (tabuleiro, checks e histórico com o tipo PLACE/REMOVE). Assim o arquivo salvo é **compatível com o terminal**.
+- Funcionalidades novas na GUI:
+  - **Save** (botão ou `Ctrl+S`): abre uma janela com uma caixa de texto. O nome sugerido é o arquivo atual ou `untitled_NNN.skm`, e `.skm` é acrescentado se faltar. Se o arquivo existir, pergunta se deve sobrescrever (Yes/No).
+  - **Load** (botão no menu): tela com a lista dos `.skm` da pasta atual (clique para abrir, roda do mouse para rolar) e um campo para digitar outro caminho. Arquivos inválidos mostram uma mensagem de erro.
+  - **Alterações não salvas:** "Back to menu" e fechar a janela pedem confirmação ("Discard changes?"). Fechar a janela de novo durante a pergunta encerra o jogo.
+  - **Painel:** mostra o nome do arquivo da partida, com `*` quando há alterações não salvas.
+  - **Linha de comando:** `sudoku_gui [-c <checks>] [-m <match.skm>] [puzzle_file]`, no mesmo formato do terminal. O número de checks antes era um argumento posicional e passou a ser `-c`.
+- A IA compilou os dois executáveis (`sudoku` e `sudoku_gui`) sem erros nem warnings. Nada foi executado; os testes são manuais.
+
+📝 **Alterações pela IA:**
+- **Criado** `src/model/match_io.hpp` e `src/model/match_io.cpp`: leitura, escrita e validação do `.skm`, e geração do nome `untitled_NNN.skm`.
+- **Modificado** `src/controller/sudoku_gm.cpp`: `save_match`, `load_match` e `next_untitled_name` passaram a usar o `match_io`, e foi adicionado o `#include` correspondente.
+- **Modificado** `src/CMakeLists.txt`: `model/match_io.cpp` foi adicionado aos alvos `sudoku` e `sudoku_gui`.
+- **Modificado** `src/gui/gui_game.hpp` e `src/gui/gui_game.cpp`: novas telas (LOADING, SAVING, CONFIRMING_OVERWRITE, CONFIRMING_DISCARD), partida guardada em `MatchData`, controle de alterações não salvas e interceptação do fechamento da janela.
+- **Modificado** `src/gui/gui_view.hpp` e `src/gui/gui_view.cpp`: botões Load e Save, caixa de texto com cursor piscando, janelas de diálogo, tela de carregamento com a lista de arquivos e nome do arquivo no painel.
+- **Modificado** `src/gui/gui_main.cpp`: argumentos `-c`, `-m` e `-h`, e fechamento da janela tratado pelo `GuiGame`.
+
+✋ **Feito à mão:**
 - (a preencher pelo grupo após a revisão e os testes)
 
 ---

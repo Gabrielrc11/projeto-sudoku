@@ -12,6 +12,7 @@
 #include <iostream>
 #include <stdexcept>
 
+#include "../model/match_io.hpp"
 #include "../model/puzzle_loader.hpp"
 #include "../view/sudoku_view.hpp"
 #include "../controller/command_parser.hpp"
@@ -96,31 +97,17 @@ void SudokuGame::setup(const RunningOptions& run_opt) {
 }
 
 bool SudokuGame::save_match(const std::string& path) {
-  std::ofstream file(path, std::ios::binary);
-  if (!file.is_open()) {
-    return false;
-  }
   Match & match = m_matches[m_current];
 
-  match.board.write_binary(file);
-  file.write(reinterpret_cast<const char*>(&match.max_checks), sizeof(match.max_checks));
-  file.write(reinterpret_cast<const char*>(&match.checks_left), sizeof(match.checks_left));
-
-  auto n_moves = static_cast<std::uint32_t>(match.history.size());
-  file.write(reinterpret_cast<const char*>(&n_moves), sizeof(n_moves));
+  MatchData data;
+  data.board = match.board;
+  data.max_checks = match.max_checks;
+  data.checks_left = match.checks_left;
   for (const Move& move : match.history) {
-    auto type = static_cast<std::uint8_t>(move.type);
-    auto row = static_cast<std::int8_t>(move.row);
-    auto col = static_cast<std::int8_t>(move.col);
-    file.write(reinterpret_cast<const char*>(&type), sizeof(type));
-    file.write(reinterpret_cast<const char*>(&row), sizeof(row));
-    file.write(reinterpret_cast<const char*>(&col), sizeof(col));
-    file.write(reinterpret_cast<const char*>(&move.previous_value), sizeof(move.previous_value));
+    data.history.push_back({ move.type, move.row, move.col, move.previous_value });
   }
-  
-  file.flush();
 
-  if (!file) {
+  if (!write_match_file(path, data)) {
     return false;
   }
 
@@ -136,108 +123,19 @@ bool SudokuGame::save_match(const std::string& path) {
 }
 
 bool SudokuGame::load_match(const std::string &path) {
-    std::error_code error;
-    std::uintmax_t file_size = std::filesystem::file_size(path, error);
-
-    if (error) {
+    MatchData data;
+    if (!read_match_file(path, data)) {
 	return false;
-    }
-
-    constexpr std::uintmax_t board_size = 2ULL * SudokuBoard::max_dim * SudokuBoard::max_dim * sizeof(SudokuBoard::value_type);
-
-    constexpr std::uintmax_t header_size = board_size + 2ULL * sizeof(short) + sizeof(std::uint32_t);
-
-    constexpr std::uintmax_t move_size = sizeof(std::uint8_t) + 2 * sizeof(std::uint8_t) + sizeof(SudokuBoard::value_type);
-
-    if (file_size < header_size || (file_size-header_size) % move_size != 0) {
-	return false;
-    }
-
-    std::ifstream file(path, std::ios::binary);
-
-    if (!file.is_open()) {
-	return false;
-    }
-
-    SudokuBoard loaded_board;
-
-    if (!loaded_board.read_binary(file)) {
-	return false;
-    }
-
-    short loaded_max_checks;
-    short loaded_checks_left;
-
-    file.read(reinterpret_cast<char*>(&loaded_max_checks), sizeof(loaded_max_checks));
-
-    file.read(reinterpret_cast<char*>(&loaded_checks_left), sizeof(loaded_checks_left));
-
-    if (!file || loaded_max_checks < 0 || loaded_checks_left < 0 || loaded_checks_left > loaded_max_checks) {
-	return false;
-    }
-    
-    std::uint32_t n_moves;
-    file.read(reinterpret_cast<char*>(&n_moves), sizeof(n_moves));
-
-    if (!file || n_moves > 1000000 || n_moves != (file_size - header_size) / move_size) {
-	return false;
-    }
-
-    std::vector<Move> loaded_history;
-    loaded_history.reserve(n_moves);
-
-    for (std::uint32_t i = 0; i < n_moves; ++i) {
-	std::uint8_t type;
-	std::uint8_t row;
-	std::uint8_t col;
-	SudokuBoard::value_type previous_value;
-
-	file.read(reinterpret_cast<char*>(&type), sizeof(type));
-	file.read(reinterpret_cast<char*>(&row), sizeof(row));
-	file.read(reinterpret_cast<char*>(&col), sizeof(col));
-	file.read(reinterpret_cast<char*>(&previous_value), sizeof(previous_value));
-
-	if (!file) {
-	    return false;
-	}
-	
-	if((type != static_cast<std::uint8_t>(command_e::PLACE) &&
-		    type != static_cast<std::uint8_t>(command_e::REMOVE)) ||
-		row < 0 || row >= SudokuBoard::max_dim ||
-		col < 0 || col >= SudokuBoard::max_dim ||
-		previous_value < -9 || previous_value > 9 ||
-		previous_value == 0) {
-	    return false;
-	}
-
-	loaded_history.emplace_back(static_cast<command_e>(type), row, col, previous_value);
-    }
-    
-    for (int row = 0; row < SudokuBoard::max_dim; ++row) {
-	for (int col = 0; col < SudokuBoard::max_dim; ++col) {
-	    auto solution = loaded_board.solution(row,col);
-	    auto value = loaded_board.get(row,col);
-	    
-	    if (solution < 1 || solution > 9 || value < -9 || value > 9 || value == 0) {
-		return false;
-	    }
-
-	    if (value < 0 && -value != solution) {
-		return false;
-	    }
-
-	    if (loaded_board.is_const(row, col) && value != solution) {
-		return false;
-	    }
-	}
     }
 
     Match match;
 
-    match.board = loaded_board;
-    match.max_checks = loaded_max_checks;
-    match.checks_left = loaded_checks_left;
-    match.history = std::move(loaded_history);
+    match.board = data.board;
+    match.max_checks = data.max_checks;
+    match.checks_left = data.checks_left;
+    for (const MatchMove& move : data.history) {
+	match.history.emplace_back(move.type, move.row, move.col, move.previous_value);
+    }
     
     match.saved_state.board = match.board;
     match.saved_state.history = match.history;
@@ -254,18 +152,7 @@ bool SudokuGame::load_match(const std::string &path) {
 }
 
 std::string SudokuGame::next_untitled_name() const {
-  int counter = 1;
-  while (true) {
-    std::string number = std::to_string(counter);
-    if (number.size() < 3) {
-      number = std::string(3 - number.size(), '0') + number;
-    }
-    std::string name = "untitled_" + number + ".skm";
-    if (!std::filesystem::exists(name)) {
-      return name;
-    }
-    counter++;
-  }
+  return next_untitled_match_name();
 }
 
 void SudokuGame::process_events() {
