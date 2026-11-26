@@ -192,3 +192,25 @@ Decisão do grupo: **extrair** a leitura e a escrita do `.skm` para um módulo c
 - (a preencher pelo grupo após a revisão e os testes)
 
 ---
+
+## Prompt 7: Instruções de como rodar com a GUI
+
+**Data:** 2026-11-26
+
+🧑 **Prompt:**
+> Agora atualize as instruções de como rodar o projeto com a GUI
+
+🤖 **Resposta da IA:**
+- A IA atualizou o `README.md`, mantendo o inglês que o arquivo já usava:
+  - **Building:** requisitos (C++17, CMake ≥ 3.40), comandos de build, os dois executáveis gerados, o download automático da raylib e as dependências de X11/OpenGL no Arch e no Ubuntu, caso faltem.
+  - **Graphical interface (GUI):** como rodar a partir da raiz do projeto, a saída do `-h`, exemplos (`-c`, `-m` e outro arquivo de puzzles), a descrição das telas, uma tabela de controles (mouse e teclado) e o significado das cores.
+  - Uma linha na introdução e na lista de features citando a interface gráfica.
+- A IA notou que a seção *Usage* do README (versão de terminal) menciona `.sdm`, mas a extensão usada pelo código é `.skm`. Ela **não alterou** esse trecho, porque não fazia parte do pedido, e avisou o grupo.
+
+📝 **Alterações pela IA:**
+- **Modificado** `README.md`: novas seções *Building* e *Graphical interface (GUI)* (com *Screens*, *Controls* e *Colors*), e as atualizações da introdução e das *Features*.
+
+✋ **Feito à mão:**
+- (nada até aqui)
+
+---
