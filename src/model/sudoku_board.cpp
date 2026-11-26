@@ -1,3 +1,8 @@
+/**
+ * @file sudoku_board.cpp
+ * @brief Implementation of the Sudoku board.
+ */
+
 #include "sudoku_board.hpp"
 
 #include <algorithm>
